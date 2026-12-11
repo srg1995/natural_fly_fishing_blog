@@ -65,6 +65,17 @@ bun run dev
 
 Hace falta [Docker](https://docs.docker.com/get-docker/) en marcha. El CLI de Supabase está en las dependencias de desarrollo, así que no hay que instalarlo aparte. La configuración local está en [`supabase/config.jsonc`](supabase/config.jsonc): registro cerrado como en producción, y sin Realtime, Edge Functions ni logs, que el blog no usa.
 
+### Uso diario
+
+| Cuándo                                             | Comando                            | Qué pasa con los datos locales             |
+| -------------------------------------------------- | ---------------------------------- | ------------------------------------------ |
+| Cada vez que trabajes en local                     | `bun run db:start` y `bun run dev` | Se conservan entre sesiones                |
+| Al terminar (opcional)                             | `bun run db:stop`                  | Se conservan                               |
+| Solo cuando quieras una copia nueva de producción  | `bun run db:backup`                | No cambian: solo lee de producción         |
+| Solo para cargar una copia o dejar la local limpia | `bun run db:restore`               | **Se borran** y se sustituyen por la copia |
+
+En el día a día basta con `bun run db:start` y `bun run dev`. `bun run db:env` solo hace falta la primera vez (o si borras `.env.development.local`).
+
 ### Desarrollar contra una base de datos local
 
 ```sh
@@ -84,7 +95,11 @@ bun run db:backup                    # crea backups/<fecha>/
 
 Cada respaldo contiene `roles.sql`, `schema.sql` (el esquema tal como está en producción), `data.sql` (todos los datos, usuarios de `auth` incluidos), `policies.json` (las políticas RLS de `public` y `storage`, para auditarlas) y `storage/` con las fotos. `backups/` y `.env.backup` están en `.gitignore`: **nunca se suben al repositorio**.
 
-`SUPABASE_DB_URL` es la cadena del _Session pooler_ (botón **Connect** del proyecto), con la contraseña de la base de datos. Funciona en redes solo IPv4, al contrario que la conexión directa.
+De dónde sale cada valor de `.env.backup`, en el panel de Supabase:
+
+- **`SUPABASE_DB_URL`** (obligatoria): botón **Connect** del proyecto → cadena del **Session pooler** (puerto 5432), no la _Direct connection_, que no funciona en redes solo IPv4. Cambia `[YOUR-PASSWORD]` por la contraseña de la base de datos; si no la recuerdas, se cambia en **Database → Settings → Reset database password** (la app no la usa, así que cambiarla no afecta a la web). Los caracteres especiales de la contraseña van codificados (`@` → `%40`).
+- **`SUPABASE_URL`**: el mismo valor que `PUBLIC_SUPABASE_URL` en `.env`.
+- **`SUPABASE_SECRET_KEY`**: **Project Settings → API Keys → Secret keys** (`sb_secret_…`), o la antigua `service_role`. La publishable key de `.env` no sirve: RLS le oculta los borradores y las fotos privadas. Sin esta clave el respaldo se hace igual, pero sin fotos.
 
 ### Cargar un respaldo en local
 
