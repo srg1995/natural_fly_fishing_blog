@@ -16,6 +16,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+!.env.backup.example
 !.env.test
 
 # Vite
@@ -24,3 +25,6 @@ vite.config.ts.timestamp-*
 
 # Claude Code (personal settings; .claude/settings.json is shared)
 .claude/settings.local.json
+
+# Supabase backups (production data: never commit)
+/backups
