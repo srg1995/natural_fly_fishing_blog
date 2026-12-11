@@ -1,0 +1,69 @@
+name: Respaldo de producción
+
+# Weekly backup of the production Supabase project (schema, data, policies and Storage photos).
+# The result is encrypted with BACKUP_PASSPHRASE and kept as a workflow artifact for 30 days.
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL      Session pooler connection string (IPv4: runners cannot reach the direct host)
+#   SUPABASE_URL         Project URL
+#   SUPABASE_SECRET_KEY  Secret key (sb_secret_…) or legacy service_role key, to read every photo
+#   BACKUP_PASSPHRASE    Passphrase to encrypt the backup; keep a copy outside GitHub
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Respaldo de Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Comprobar los secretos
+        run: |
+          missing=0
+          for name in SUPABASE_DB_URL SUPABASE_URL SUPABASE_SECRET_KEY BACKUP_PASSPHRASE; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta el secreto $name"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.1
+      - run: bun install --frozen-lockfile
+
+      - name: Volcar base de datos y fotos
+        run: bash scripts/supabase/backup-prod.sh backup
+
+      - name: Comprimir y cifrar
+        id: pack
+        run: |
+          name="natural-fly-fishing-$(date -u +%Y%m%dT%H%M%SZ)"
+          tar -czf - backup | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 -o "$name.tar.gz.gpg" 3<<<"$BACKUP_PASSPHRASE"
+          rm -rf backup
+          echo "name=$name" >>"$GITHUB_OUTPUT"
+          ls -lh "$name.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.name }}.tar.gz.gpg
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

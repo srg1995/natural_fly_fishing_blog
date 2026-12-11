@@ -61,6 +61,77 @@ Son estáticas, así que hay que reiniciar el servidor de desarrollo después de
 bun run dev
 ```
 
+## Supabase local y respaldos
+
+Hace falta [Docker](https://docs.docker.com/get-docker/) en marcha. El CLI de Supabase está en las dependencias de desarrollo, así que no hay que instalarlo aparte. La configuración local está en [`supabase/config.jsonc`](supabase/config.jsonc): registro cerrado como en producción, y sin Realtime, Edge Functions ni logs, que el blog no usa.
+
+### Uso diario
+
+| Cuándo                                             | Comando                            | Qué pasa con los datos locales             |
+| -------------------------------------------------- | ---------------------------------- | ------------------------------------------ |
+| Cada vez que trabajes en local                     | `bun run db:start` y `bun run dev` | Se conservan entre sesiones                |
+| Al terminar (opcional)                             | `bun run db:stop`                  | Se conservan                               |
+| Solo cuando quieras una copia nueva de producción  | `bun run db:backup`                | No cambian: solo lee de producción         |
+| Solo para cargar una copia o dejar la local limpia | `bun run db:restore`               | **Se borran** y se sustituyen por la copia |
+
+En el día a día basta con `bun run db:start` y `bun run dev`. `bun run db:env` solo hace falta la primera vez (o si borras `.env.development.local`).
+
+### Desarrollar contra una base de datos local
+
+```sh
+bun run db:start     # arranca Supabase en Docker y aplica supabase/migrations
+bun run db:env       # escribe .env.development.local con la URL y la clave locales
+bun run dev
+```
+
+`.env.development.local` solo lo carga `bun run dev`: `build` y `preview` siguen usando `.env`. Para volver a desarrollar contra producción, borra ese archivo. El panel local (Studio) está en <http://127.0.0.1:54323>. `bun run db:stop` para los contenedores y conserva los datos.
+
+### Respaldo de producción
+
+```sh
+cp .env.backup.example .env.backup   # una vez: rellena SUPABASE_DB_URL (y, para las fotos, SUPABASE_URL y SUPABASE_SECRET_KEY)
+bun run db:backup                    # crea backups/<fecha>/
+```
+
+Cada respaldo contiene `roles.sql`, `schema.sql` (el esquema tal como está en producción), `data.sql` (todos los datos, usuarios de `auth` incluidos), `policies.json` (las políticas RLS de `public` y `storage`, para auditarlas) y `storage/` con las fotos. `backups/` y `.env.backup` están en `.gitignore`: **nunca se suben al repositorio**.
+
+De dónde sale cada valor de `.env.backup`, en el panel de Supabase:
+
+- **`SUPABASE_DB_URL`** (obligatoria): botón **Connect** del proyecto → cadena del **Session pooler** (puerto 5432), no la _Direct connection_, que no funciona en redes solo IPv4. Cambia `[YOUR-PASSWORD]` por la contraseña de la base de datos; si no la recuerdas, se cambia en **Database → Settings → Reset database password** (la app no la usa, así que cambiarla no afecta a la web). Los caracteres especiales de la contraseña van codificados (`@` → `%40`).
+- **`SUPABASE_URL`**: el mismo valor que `PUBLIC_SUPABASE_URL` en `.env`.
+- **`SUPABASE_SECRET_KEY`**: **Project Settings → API Keys → Secret keys** (`sb_secret_…`), o la antigua `service_role`. La publishable key de `.env` no sirve: RLS le oculta los borradores y las fotos privadas. Sin esta clave el respaldo se hace igual, pero sin fotos.
+
+### Cargar un respaldo en local
+
+```sh
+bun run db:restore                   # el más reciente de backups/
+bun run db:restore backups/<fecha>   # uno concreto
+```
+
+Borra la base de datos **local** (pide confirmación), la recrea con las migraciones, carga `data.sql` encima y sube las fotos al Storage local. Nunca se conecta a producción. Los usuarios conservan sus contraseñas de producción.
+
+Si falla al cargar los datos, lo normal es que producción se haya desviado de las migraciones (una columna o política cambiada desde el panel): compara `schema.sql` y `policies.json` del respaldo con [`supabase/migrations/`](supabase/migrations).
+
+### Respaldo automático
+
+[`.github/workflows/backup.yml`](.github/workflows/backup.yml) hace el mismo respaldo cada lunes a las 03:17 UTC, o cuando se lanza a mano desde Actions → _Respaldo de producción_ → **Run workflow**. Lo comprime, lo cifra con GPG y lo guarda como artefacto del workflow durante 30 días. Necesita estos secretos en Settings → Secrets and variables → Actions:
+
+| Secreto               | Valor                                                                |
+| --------------------- | -------------------------------------------------------------------- |
+| `SUPABASE_DB_URL`     | Cadena del _Session pooler_ (los runners de GitHub no tienen IPv6)   |
+| `SUPABASE_URL`        | Project URL                                                          |
+| `SUPABASE_SECRET_KEY` | Secret key (`sb_secret_…`) o la antigua `service_role`               |
+| `BACKUP_PASSPHRASE`   | Contraseña para cifrar el respaldo. Guárdala también fuera de GitHub |
+
+Para usar uno: descarga el artefacto, descomprime el `.zip` y ejecuta
+
+```sh
+gpg -d natural-fly-fishing-<fecha>.tar.gz.gpg | tar -xz   # crea backup/
+mv backup backups/<fecha> && bun run db:restore backups/<fecha>
+```
+
+El plan gratuito de Supabase no incluye copias descargables, y el de GitHub da 500 MB para artefactos en repos privados: con muchas fotos, baja `retention-days` en el workflow.
+
 ## Modelo de datos
 
 Cada publicación es una fila de `entries` con los datos comunes. Según su `type`, tiene además una fila en la tabla de detalle correspondiente, con relación 1:1 por `entry_id`.
@@ -147,15 +218,20 @@ Vale cualquier enlace (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`,
 
 ## Scripts
 
-| Comando           | Qué hace                                 |
-| ----------------- | ---------------------------------------- |
-| `bun run dev`     | Servidor de desarrollo                   |
-| `bun run build`   | Build de producción                      |
-| `bun run preview` | Sirve el build de producción             |
-| `bun run check`   | Comprobación de tipos con `svelte-check` |
-| `bun run lint`    | Prettier + ESLint                        |
-| `bun run format`  | Formatea el código con Prettier          |
-| `bun run test`    | Tests con Vitest                         |
+| Comando              | Qué hace                                 |
+| -------------------- | ---------------------------------------- |
+| `bun run dev`        | Servidor de desarrollo                   |
+| `bun run build`      | Build de producción                      |
+| `bun run preview`    | Sirve el build de producción             |
+| `bun run check`      | Comprobación de tipos con `svelte-check` |
+| `bun run lint`       | Prettier + ESLint                        |
+| `bun run format`     | Formatea el código con Prettier          |
+| `bun run test`       | Tests con Vitest                         |
+| `bun run db:start`   | Arranca Supabase local (Docker)          |
+| `bun run db:stop`    | Para Supabase local                      |
+| `bun run db:env`     | Apunta `bun run dev` a Supabase local    |
+| `bun run db:backup`  | Respaldo de producción en `backups/`     |
+| `bun run db:restore` | Carga un respaldo en Supabase local      |
 
 ## CI/CD
 

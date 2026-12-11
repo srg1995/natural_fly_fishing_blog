@@ -13,7 +13,12 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run"
+		"test": "npm run test:unit -- --run",
+		"db:start": "supabase start",
+		"db:stop": "supabase stop",
+		"db:env": "bash scripts/supabase/local-env.sh",
+		"db:backup": "bash scripts/supabase/backup-prod.sh",
+		"db:restore": "bash scripts/supabase/restore-local.sh"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -34,6 +39,7 @@
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"prettier-plugin-tailwindcss": "^0.8.0",
+		"supabase": "^3.6.0",
 		"svelte": "^5.57.1",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "^4.3.0",

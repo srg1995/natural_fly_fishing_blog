@@ -9,6 +9,7 @@
 	import { ENTRY_TYPES } from '#lib/entries.ts';
 	import { youTubeWatchUrl } from '#lib/youtube.ts';
 	import type { PageProps } from './$types';
+	import { enhance } from '$app/forms';
 
 	let { data, form }: PageProps = $props();
 	let entry = $derived(data.entry);

@@ -18,6 +18,10 @@ bun run check        # svelte-check: debe dar 0 errores y 0 warnings
 bun run lint         # prettier --check + eslint
 bun run format       # prettier --write
 bunx vitest run --project server   # tests unitarios (los de navegador necesitan `npx playwright install`)
+bun run db:start     # Supabase local en Docker (aplica supabase/migrations)
+bun run db:env       # .env.development.local apuntando a Supabase local
+bun run db:backup    # respaldo de producción en backups/ (credenciales en .env.backup)
+bun run db:restore   # carga el último respaldo en Supabase local (borra la local)
 ```
 
 Antes de dar algo por terminado: `check`, `lint` y los tests de servidor en verde.
@@ -56,6 +60,7 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 ## Supabase
 
 - **Esquema:** solo con migraciones en [`supabase/migrations/`](supabase/migrations), nombradas `AAAAMMDDHHMMSS_descripcion.sql`. **Nunca edites una migración existente**: ya están aplicadas en producción; crea una nueva. Claude no tiene acceso a la base de datos: el usuario las ejecuta a mano en el SQL Editor, así que hay que decírselo en la PR.
+- **Local y respaldos:** ver "Supabase local y respaldos" en el README. `backups/`, `.env.backup` y `.env.development.local` contienen datos o claves reales: nunca los añadas al repo. Los scripts de [`scripts/supabase/`](scripts/supabase) solo escriben en la base local; `db:backup` solo lee de producción.
 - **`PUBLIC_SUPABASE_URL`** es la URL base del proyecto, **sin** `/rest/v1/`.
 - **Clientes:**
   - Servidor: `locals.supabase`, creado en [`hooks.server.ts`](src/hooks.server.ts) con las cookies de la sesión.
