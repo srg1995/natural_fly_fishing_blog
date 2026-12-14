@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
@@ -6,9 +7,7 @@
 	let submitting = $state(false);
 </script>
 
-<svelte:head>
-	<title>Entrar · Natural Fly Fishing</title>
-</svelte:head>
+<Seo title="Entrar" noindex />
 
 <main class="flex min-h-screen items-center justify-center bg-stone-50 px-4">
 	<div class="w-full max-w-sm">

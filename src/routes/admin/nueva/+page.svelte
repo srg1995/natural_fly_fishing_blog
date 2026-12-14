@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -89,9 +90,7 @@ El cuerpo de la entrada en **Markdown**.`;
 	};
 </script>
 
-<svelte:head>
-	<title>Nueva entrada · Admin</title>
-</svelte:head>
+<Seo title="Nueva entrada · Admin" noindex />
 
 {#snippet fieldError(name: string)}
 	{#if errors[name]}

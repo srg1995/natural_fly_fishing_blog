@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Seo from '#lib/components/Seo.svelte';
 	import { ENTRY_TYPES, ENTRY_TYPE_KEYS, ENTRY_VISIBILITIES } from '#lib/entries.ts';
+	import { TYPE_DESCRIPTIONS } from '#lib/seo.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,12 +19,22 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Natural Fly Fishing</title>
-</svelte:head>
+{#if data.type}
+	<!-- Each type filter is its own landing page for searches like "montaje de moscas". -->
+	<Seo
+		title={ENTRY_TYPES[data.type].label}
+		description={TYPE_DESCRIPTIONS[data.type]}
+		canonicalPath={resolve(`/?tipo=${data.type}`)}
+	/>
+{:else}
+	<Seo />
+{/if}
 
 <main class="mx-auto max-w-3xl px-4 py-10 sm:py-16">
-	<h1 class="text-4xl font-bold tracking-tight text-stone-900">Entradas</h1>
+	<!-- The h1 carries the search keywords: the blog's topic, or the filtered type. -->
+	<h1 class="text-4xl font-bold tracking-tight text-stone-900">
+		{data.type ? ENTRY_TYPES[data.type].label : 'Blog de pesca a mosca'}
+	</h1>
 
 	{#if !data.user}
 		<p class="mt-3 text-stone-500">
