@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { resolve } from '$app/paths';
 	import PublicationBadges from '#lib/components/PublicationBadges.svelte';
 	import PublicationControls from '#lib/components/PublicationControls.svelte';
@@ -10,9 +11,7 @@
 	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
 </script>
 
-<svelte:head>
-	<title>Entradas · Admin · Natural Fly Fishing</title>
-</svelte:head>
+<Seo title="Entradas · Admin" noindex />
 
 <main class="mx-auto max-w-3xl px-4 py-10">
 	<div class="flex items-center justify-between gap-4">

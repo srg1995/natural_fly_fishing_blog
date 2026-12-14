@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { resolve } from '$app/paths';
 	import PublicationBadges from '#lib/components/PublicationBadges.svelte';
 	import { ENTRY_TYPE_KEYS, ENTRY_TYPES } from '#lib/entries.ts';
@@ -22,9 +23,7 @@
 	const cardNote = 'mt-1 text-xs text-stone-500';
 </script>
 
-<svelte:head>
-	<title>Panel · Admin · Natural Fly Fishing</title>
-</svelte:head>
+<Seo title="Panel · Admin" noindex />
 
 <main class="mx-auto max-w-3xl px-4 py-10">
 	<h1 class="text-3xl font-bold tracking-tight text-stone-900">Panel de administración</h1>

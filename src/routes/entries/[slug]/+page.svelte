@@ -5,8 +5,10 @@
 	import ImageUploader from '#lib/components/ImageUploader.svelte';
 	import PublicationBadges from '#lib/components/PublicationBadges.svelte';
 	import PublicationControls from '#lib/components/PublicationControls.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import YouTubeVideo from '#lib/components/YouTubeVideo.svelte';
 	import { ENTRY_TYPES } from '#lib/entries.ts';
+	import { metaDescription } from '#lib/seo.ts';
 	import { youTubeWatchUrl } from '#lib/youtube.ts';
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
@@ -41,12 +43,15 @@
 	);
 </script>
 
-<svelte:head>
-	<title>{entry.title} · Natural Fly Fishing</title>
-	{#if entry.excerpt}
-		<meta name="description" content={entry.excerpt} />
-	{/if}
-</svelte:head>
+<!-- Only public, published entries belong in search results. -->
+<Seo
+	title={entry.title}
+	description={metaDescription(entry.excerpt)}
+	type="article"
+	noindex={entry.visibility !== 'public' || entry.status !== 'published'}
+	publishedTime={entry.published_at}
+	modifiedTime={entry.updated_at}
+/>
 
 <article class="mx-auto max-w-3xl px-4 py-10 sm:py-16">
 	<div class="flex flex-wrap items-center justify-between gap-3">
