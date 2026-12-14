@@ -177,9 +177,10 @@ Quién ve cada entrada lo decide la base de datos:
 
 ## Publicar entradas
 
-Con un usuario `superadmin` aparece el enlace **Admin** en la cabecera:
+Con un usuario `superadmin` aparece el enlace **Admin** en la cabecera. Todas las páginas de `/admin` comparten una barra de navegación propia:
 
-- `/admin`: todas las entradas, borradores incluidos, con botones para publicar o pasar a borrador y para hacerlas públicas o privadas. Los mismos botones aparecen en la propia entrada.
+- `/admin`: panel de administración con el resumen del blog (entradas por estado, visibilidad y tipo, usuarios, fotos y actividad reciente) y accesos rápidos. Los usuarios se cuentan con la función SQL `admin_user_stats()`, que solo responde a superadmins.
+- `/admin/entradas`: todas las entradas, borradores incluidos, con botones para publicar o pasar a borrador y para hacerlas públicas o privadas. Los mismos botones aparecen en la propia entrada.
 - `/admin/nueva`: crea una entrada de dos formas:
   - **Formulario:** los campos de detalle cambian según el tipo elegido.
   - **Archivo Markdown:** sube un `.md` y sus datos se cargan en el formulario para revisarlos antes de guardar.
