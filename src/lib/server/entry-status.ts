@@ -7,7 +7,7 @@ import {
 } from '#lib/entries.ts';
 
 /**
- * Form action body shared by /admin and the entry page: changes an entry's status and/or visibility.
+ * Form action body shared by /admin/entradas and the entry page: changes an entry's status and/or visibility.
  * Expects `id` plus `status` and/or `visibility`. The first publication stamps published_at; later ones keep it.
  */
 export async function changeEntryPublication({
