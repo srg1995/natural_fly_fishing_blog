@@ -132,6 +132,17 @@ mv backup backups/<fecha> && bun run db:restore backups/<fecha>
 
 El plan gratuito de Supabase no incluye copias descargables, y el de GitHub da 500 MB para artefactos en repos privados: con muchas fotos, baja `retention-days` en el workflow.
 
+### Evitar la pausa por inactividad
+
+El plan gratuito de Supabase [pausa el proyecto](https://supabase.com/docs/guides/platform/free-project-pausing) si pasa 7 días sin actividad. [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) hace una lectura por la API REST cada 3 días (06:23 UTC de los días 1, 4, 7… de cada mes), o cuando se lanza a mano desde Actions → _Mantener Supabase activo_ → **Run workflow**. Lee como visitante anónimo, así que RLS solo le deja ver entradas públicas, y no imprime la respuesta. Necesita estos secretos:
+
+| Secreto                    | Valor                                                                  |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `SUPABASE_URL`             | Project URL (el mismo que usa el respaldo)                             |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_…`) o la antigua `anon`; no la secret |
+
+Si el workflow falla, GitHub avisa por correo: es la señal para entrar en el panel y comprobar que el proyecto sigue activo.
+
 ## Modelo de datos
 
 Cada publicación es una fila de `entries` con los datos comunes. Según su `type`, tiene además una fila en la tabla de detalle correspondiente, con relación 1:1 por `entry_id`.

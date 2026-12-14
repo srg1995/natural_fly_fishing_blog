@@ -1,0 +1,51 @@
+name: Mantener Supabase activo
+
+# Supabase pauses Free plan projects after 7 days without activity.
+# Every 3 days this workflow makes one read through the REST API (it reaches Postgres),
+# which counts as activity. It reads as an anonymous visitor, so RLS only lets it see
+# public entries, and it never prints the response body.
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL                     Project URL, without /rest/v1/ (also used by backup.yml)
+#   SUPABASE_PUBLISHABLE_KEY         Publishable key (sb_publishable_…) or legacy anon key
+on:
+  schedule:
+    - cron: '23 6 */3 * *' # 06:23 UTC on days 1, 4, 7… of each month (never more than 3 days apart)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Consulta a Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Comprobar los secretos
+        run: |
+          missing=0
+          for name in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta el secreto $name"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Leer una entrada por la API REST
+        run: |
+          url="${SUPABASE_URL%/}/rest/v1/entries?select=id&limit=1"
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --retry 3 --retry-all-errors --retry-delay 10 --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" "$url")
+          echo "Supabase respondió HTTP $status"
+          if [ "$status" != "200" ]; then
+            echo "::error::La consulta a Supabase falló (HTTP $status). Si el proyecto ya está pausado, reactívalo desde el panel."
+            exit 1
+          fi
