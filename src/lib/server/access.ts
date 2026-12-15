@@ -1,3 +1,4 @@
+import { fail } from '@sveltejs/kit';
 import type { UserRole } from '#lib/entries.ts';
 
 const USER_ROLES: readonly UserRole[] = ['reader', 'superadmin'];
@@ -43,4 +44,17 @@ export function safeRedirectTarget(value: string | null | undefined) {
 	if ([...value].some((char) => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f))
 		return '/';
 	return value;
+}
+
+export const FORBIDDEN_MESSAGE = 'No tienes permiso';
+
+/**
+ * Wraps a form action that only superadmins may run. Anyone else (no session or a reader) gets a 403
+ * before the action reads the form or touches the database. RLS still enforces the same rule underneath.
+ */
+export function superadminOnly<E extends { locals: App.Locals }, R>(action: (event: E) => R) {
+	return async (event: E) => {
+		if (event.locals.role !== 'superadmin') return fail(403, { message: FORBIDDEN_MESSAGE });
+		return action(event);
+	};
 }

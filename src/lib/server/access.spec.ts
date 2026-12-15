@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { isAdminPath, parseUserRole, routeAccess, safeRedirectTarget } from './access.ts';
+import { describe, expect, it, vi } from 'vitest';
+import {
+	FORBIDDEN_MESSAGE,
+	isAdminPath,
+	parseUserRole,
+	routeAccess,
+	safeRedirectTarget,
+	superadminOnly
+} from './access.ts';
 
 describe('parseUserRole', () => {
 	it('keeps the known roles', () => {
@@ -74,5 +81,31 @@ describe('safeRedirectTarget', () => {
 		]) {
 			expect(safeRedirectTarget(value)).toBe('/');
 		}
+	});
+});
+
+describe('superadminOnly', () => {
+	const run = (role: App.Locals['role']) => {
+		const action = vi.fn(async () => ({ message: null }));
+		const guarded = superadminOnly(action);
+		return { action, result: guarded({ locals: { role } as App.Locals }) };
+	};
+
+	it('rejects visitors without a session before running the action', async () => {
+		const { action, result } = run(null);
+		expect(await result).toMatchObject({ status: 403, data: { message: FORBIDDEN_MESSAGE } });
+		expect(action).not.toHaveBeenCalled();
+	});
+
+	it('rejects readers before running the action', async () => {
+		const { action, result } = run('reader');
+		expect(await result).toMatchObject({ status: 403, data: { message: FORBIDDEN_MESSAGE } });
+		expect(action).not.toHaveBeenCalled();
+	});
+
+	it('runs the action for superadmins', async () => {
+		const { action, result } = run('superadmin');
+		expect(await result).toEqual({ message: null });
+		expect(action).toHaveBeenCalledOnce();
 	});
 });
