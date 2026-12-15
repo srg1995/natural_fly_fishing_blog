@@ -3,6 +3,7 @@ import { marked } from 'marked';
 import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
+import { superadminOnly } from '#lib/server/access.ts';
 import { signImagePaths } from '#lib/server/images.ts';
 import { parseYouTubeId } from '#lib/youtube.ts';
 
@@ -42,13 +43,13 @@ export const load = async ({ params, locals, url }) => {
 	};
 };
 
+// This page is open to everyone, so every action must be wrapped in superadminOnly:
+// /admin is guarded in hooks, but /entries/[slug] is not.
 export const actions = {
-	cambiarPublicacion: changeEntryPublication,
+	cambiarPublicacion: superadminOnly(changeEntryPublication),
 
 	// Sets, replaces or (with an empty field) removes the entry's YouTube video.
-	guardarVideo: async ({ request, locals }) => {
-		if (locals.role !== 'superadmin') return fail(403, { message: 'No tienes permiso' });
-
+	guardarVideo: superadminOnly(async ({ request, locals }) => {
 		const form = await request.formData();
 		const id = String(form.get('entryId') ?? '');
 		const video = String(form.get('video') ?? '').trim();
@@ -67,11 +68,9 @@ export const actions = {
 		if (!data?.length) return fail(404, { videoError: 'No se pudo guardar el vídeo', video });
 
 		return { message: null };
-	},
+	}),
 
-	borrarFoto: async ({ request, locals }) => {
-		if (locals.role !== 'superadmin') return fail(403, { message: 'No tienes permiso' });
-
+	borrarFoto: superadminOnly(async ({ request, locals }) => {
 		const id = String((await request.formData()).get('imageId') ?? '');
 		const { data: image, error: readError } = await locals.supabase
 			.from('entry_images')
@@ -87,9 +86,15 @@ export const actions = {
 			.remove([image.path]);
 		if (storageError) return fail(500, { message: storageError.message });
 
-		const { error: deleteError } = await locals.supabase.from('entry_images').delete().eq('id', id);
+		const { data: deleted, error: deleteError } = await locals.supabase
+			.from('entry_images')
+			.delete()
+			.eq('id', id)
+			.select('id');
 		if (deleteError) return fail(500, { message: deleteError.message });
+		// RLS blocks without an error: it just deletes no rows.
+		if (!deleted?.length) return fail(403, { message: 'No tienes permiso para borrarla' });
 
 		return { message: null };
-	}
+	})
 } satisfies Actions;

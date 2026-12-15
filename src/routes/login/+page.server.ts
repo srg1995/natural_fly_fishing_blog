@@ -1,9 +1,5 @@
 import { fail, redirect, type Actions } from '@sveltejs/kit';
-
-// Only allow same-origin relative paths, to avoid open redirects via ?redirectTo=
-function safeRedirectTarget(value: string | null) {
-	return value && value.startsWith('/') && !value.startsWith('//') ? value : '/';
-}
+import { safeRedirectTarget } from '#lib/server/access.ts';
 
 export const actions: Actions = {
 	default: async ({ request, url, locals }) => {
