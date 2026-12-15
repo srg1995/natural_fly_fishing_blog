@@ -173,7 +173,7 @@ Quién ve cada entrada lo decide la base de datos:
 | Publicada y `public`  |     ✓      |         ✓          |      ✓       |
 
 - **Base de datos:** las políticas RLS aplican la tabla anterior a `entries`. Las tablas de detalle son visibles exactamente cuando lo es su entrada. Solo los `superadmin` (`es_admin()`) pueden crear, editar o borrar.
-- **App:** la lectura es abierta y cada visitante recibe lo que RLS le deja ver. Si alguien sin sesión abre una entrada privada, se le manda a `/login`. `/admin` exige sesión de `superadmin`.
+- **App:** la lectura es abierta y cada visitante recibe lo que RLS le deja ver. Si alguien sin sesión abre una entrada privada, se le manda a `/login`. `/admin` exige sesión de `superadmin`. Si el perfil no se puede leer o el rol no es uno conocido, el usuario cuenta como `reader`: un fallo nunca da permisos de más. Tras iniciar sesión solo se redirige a rutas del propio blog (`?redirectTo=`).
 
 ## Publicar entradas
 
