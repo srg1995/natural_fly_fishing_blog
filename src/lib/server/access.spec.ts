@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+	canWriteEntryPage,
 	FORBIDDEN_MESSAGE,
 	isAdminPath,
 	parseUserRole,
@@ -57,6 +58,37 @@ describe('routeAccess', () => {
 	it('lets superadmins into /admin', () => {
 		expect(routeAccess('/admin', true, 'superadmin')).toBe('allow');
 		expect(routeAccess('/admin/nueva', true, 'superadmin')).toBe('allow');
+	});
+});
+
+describe('canWriteEntryPage', () => {
+	it('lets anyone read entry pages', () => {
+		for (const method of ['GET', 'HEAD', 'OPTIONS', 'get']) {
+			expect(canWriteEntryPage(method, '/entries/ninfa', null)).toBe(true);
+			expect(canWriteEntryPage(method, '/entries/ninfa', 'reader')).toBe(true);
+		}
+	});
+
+	it('rejects writes to entry pages from visitors without a session', () => {
+		for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'post']) {
+			expect(canWriteEntryPage(method, '/entries/ninfa', null)).toBe(false);
+		}
+		expect(canWriteEntryPage('POST', '/entries', null)).toBe(false);
+	});
+
+	it('rejects writes to entry pages from readers', () => {
+		expect(canWriteEntryPage('POST', '/entries/ninfa', 'reader')).toBe(false);
+		expect(canWriteEntryPage('DELETE', '/entries/ninfa', 'reader')).toBe(false);
+	});
+
+	it('lets superadmins write to entry pages', () => {
+		expect(canWriteEntryPage('POST', '/entries/ninfa', 'superadmin')).toBe(true);
+	});
+
+	it('leaves writes elsewhere to their own rules (login, logout, /admin)', () => {
+		expect(canWriteEntryPage('POST', '/login', null)).toBe(true);
+		expect(canWriteEntryPage('POST', '/logout', 'reader')).toBe(true);
+		expect(canWriteEntryPage('POST', '/entriesx', null)).toBe(true);
 	});
 });
 

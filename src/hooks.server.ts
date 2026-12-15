@@ -2,7 +2,12 @@ import { createServerClient } from '@supabase/ssr';
 import { redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
-import { parseUserRole, routeAccess, safeRedirectTarget } from '#lib/server/access.ts';
+import {
+	canWriteEntryPage,
+	parseUserRole,
+	routeAccess,
+	safeRedirectTarget
+} from '#lib/server/access.ts';
 
 const supabase: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
@@ -70,6 +75,12 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	}
 	if (access === 'forbidden') {
 		redirect(303, '/');
+	}
+
+	// Entry pages are open to read, but their form actions (POST) are for superadmins only.
+	// Rejected here before any action runs; each action and RLS check it again.
+	if (!canWriteEntryPage(event.request.method, pathname, event.locals.role)) {
+		return new Response('No tienes permiso', { status: 403 });
 	}
 
 	return resolve(event);

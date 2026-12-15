@@ -32,6 +32,18 @@ export function routeAccess(
 	return role === 'superadmin' ? 'allow' : 'forbidden';
 }
 
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/**
+ * Whether a request may write through an entry page (/entries/...), whose form actions all need a superadmin.
+ * Checked in hooks before the request reaches any action, on top of superadminOnly in each action and RLS.
+ */
+export function canWriteEntryPage(method: string, pathname: string, role: UserRole | null) {
+	if (READ_METHODS.has(method.toUpperCase())) return true;
+	if (pathname !== '/entries' && !pathname.startsWith('/entries/')) return true;
+	return role === 'superadmin';
+}
+
 /**
  * Only same-origin relative paths are valid after signing in, to avoid open redirects via ?redirectTo=.
  * Browsers read a backslash as a slash, so "/\evil.com" would leave the site just like "//evil.com".
