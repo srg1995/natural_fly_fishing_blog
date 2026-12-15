@@ -27,11 +27,6 @@
 		'rounded-lg px-3 py-1.5 font-medium text-stone-600 transition-colors duration-200 hover:bg-stone-100 hover:text-stone-900';
 </script>
 
-<svelte:head>
-	<link rel="icon" type="image/png" href="/favicon.png" />
-	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-</svelte:head>
-
 <div class="flex min-h-dvh flex-col">
 	{#if !bare}
 		<header

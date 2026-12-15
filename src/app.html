@@ -4,7 +4,11 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
-		<!-- Icons the browser finds on its own: /favicon.ico and /apple-touch-icon.png (iOS) live in static/ -->
+		<!-- App icons, declared once for every page: .ico for older browsers, a large PNG for
+		     high-density screens and the iOS home screen icon. The manifest covers Android. -->
+		<link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="icon" href="%sveltekit.assets%/icon-192.png" type="image/png" sizes="192x192" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		<meta name="theme-color" content="#fafaf9" />
 		<meta name="application-name" content="Natural Fly Fishing" />
