@@ -31,6 +31,8 @@
 		canonicalPath
 	}: Props = $props();
 
+	// Square badge, so the small `summary` card fits it better than `summary_large_image`.
+	let shareImage = $derived(new URL('/og-image.jpg', page.url.origin).href);
 	let fullTitle = $derived(title ? `${title} · ${SITE_NAME}` : SITE_TITLE);
 	// By default query strings (redirects, unknown params) don't make different pages.
 	let canonical = $derived(new URL(canonicalPath ?? page.url.pathname, page.url.origin).href);
@@ -64,6 +66,10 @@
 	<meta property="og:title" content={title ?? SITE_TITLE} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={canonical} />
+	<meta property="og:image" content={shareImage} />
+	<meta property="og:image:width" content="600" />
+	<meta property="og:image:height" content="600" />
+	<meta property="og:image:alt" content="Logo de {SITE_NAME}: una trucha saltando en el río" />
 	{#if type === 'article' && publishedTime}
 		<meta property="article:published_time" content={publishedTime} />
 	{/if}

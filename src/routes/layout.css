@@ -1,3 +1,126 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+/*
+ * Design tokens. Neutrals come from Tailwind's `stone`; `river` is the accent (deep river green)
+ * and `moss` a warm secondary for small highlights. Headings use a serif stack that is already on
+ * every system, so no web font is downloaded.
+ */
+@theme {
+	--font-display:
+		'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
+
+	--color-river-50: oklch(0.975 0.014 175);
+	--color-river-100: oklch(0.94 0.034 175);
+	--color-river-200: oklch(0.88 0.06 175);
+	--color-river-300: oklch(0.8 0.085 176);
+	--color-river-400: oklch(0.69 0.1 177);
+	--color-river-500: oklch(0.58 0.1 178);
+	--color-river-600: oklch(0.49 0.088 180);
+	--color-river-700: oklch(0.42 0.074 182);
+	--color-river-800: oklch(0.35 0.06 184);
+	--color-river-900: oklch(0.29 0.048 186);
+	--color-river-950: oklch(0.2 0.034 188);
+
+	--color-moss-50: oklch(0.98 0.02 95);
+	--color-moss-100: oklch(0.95 0.045 95);
+	--color-moss-500: oklch(0.7 0.12 85);
+	--color-moss-700: oklch(0.52 0.1 75);
+}
+
+@layer base {
+	html {
+		@apply bg-stone-50 text-stone-800 antialiased;
+		scroll-padding-top: 5rem;
+	}
+
+	h1,
+	h2,
+	h3 {
+		@apply text-balance;
+	}
+
+	::selection {
+		@apply bg-river-200 text-river-950;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-river-600;
+	}
+}
+
+/* Shared building blocks, so every page uses the same buttons, fields, cards and notices. */
+@utility btn {
+	@apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out select-none disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none;
+}
+
+@utility btn-sm {
+	@apply px-3 py-1.5;
+}
+
+@utility btn-primary {
+	@apply bg-river-700 text-white shadow-sm hover:bg-river-800 active:bg-river-900;
+}
+
+@utility btn-secondary {
+	@apply border border-stone-300 bg-white text-stone-700 shadow-xs hover:border-river-300 hover:bg-river-50 hover:text-river-800;
+}
+
+@utility btn-ghost {
+	@apply text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+}
+
+@utility btn-danger {
+	@apply bg-red-600 text-white shadow-sm hover:bg-red-700;
+}
+
+@utility field {
+	@apply mt-1 block w-full rounded-lg border-stone-300 bg-white text-sm shadow-xs transition duration-200 focus:border-river-500 focus:ring-river-500 motion-reduce:transition-none;
+}
+
+@utility field-label {
+	@apply text-sm font-medium text-stone-700;
+}
+
+@utility file-field {
+	@apply mt-1 block w-full text-sm text-stone-600 file:mr-4 file:rounded-lg file:border-0 file:bg-river-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-river-800 file:transition hover:file:bg-river-100;
+}
+
+@utility card {
+	@apply rounded-2xl border border-stone-200/80 bg-white shadow-xs;
+}
+
+@utility notice {
+	@apply rounded-lg px-3 py-2 text-sm;
+}
+
+@utility notice-error {
+	@apply bg-red-50 text-red-700 ring-1 ring-red-600/10;
+}
+
+@utility notice-success {
+	@apply bg-river-50 text-river-800 ring-1 ring-river-600/15;
+}
+
+@utility notice-info {
+	@apply bg-sky-50 text-sky-800 ring-1 ring-sky-600/10;
+}
+
+@utility link {
+	@apply font-medium text-river-700 underline decoration-river-300 underline-offset-4 transition-colors hover:text-river-900 hover:decoration-river-600;
+}
+
+/* Cross-fade between pages (see onNavigate in +layout.svelte). */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

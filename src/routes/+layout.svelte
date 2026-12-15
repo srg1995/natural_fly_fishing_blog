@@ -1,40 +1,99 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import Logo from '#lib/components/Logo.svelte';
+	import { SITE_NAME } from '#lib/seo.ts';
+	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+
+	let bare = $derived(page.url.pathname === '/login');
+	let inAdmin = $derived(page.url.pathname.startsWith('/admin'));
+
+	// Cross-fade between pages where the browser supports view transitions.
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		return new Promise((done) => {
+			document.startViewTransition(async () => {
+				done();
+				await navigation.complete;
+			});
+		});
+	});
+
+	const navLink =
+		'rounded-lg px-3 py-1.5 font-medium text-stone-600 transition-colors duration-200 hover:bg-stone-100 hover:text-stone-900';
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/png" href="/favicon.png" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 </svelte:head>
 
-{#if page.url.pathname !== '/login'}
-	<header class="border-b border-stone-200">
-		<div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-			<a href={resolve('/')} class="font-semibold text-stone-900">Natural Fly Fishing</a>
-			<div class="flex items-center gap-4 text-sm text-stone-500">
-				{#if !data.user}
-					<a href={resolve('/login')} class="font-medium text-stone-700 hover:text-stone-900">
-						Entrar
-					</a>
-				{:else if data.isSuperadmin}
-					<a href={resolve('/admin')} class="font-medium text-stone-700 hover:text-stone-900">
-						Admin
-					</a>
-				{/if}
-				{#if data.user}
-					<span class="hidden sm:inline">{data.user.email}</span>
-					<form method="POST" action="/logout">
-						<button type="submit" class="hover:text-stone-900">Salir</button>
-					</form>
-				{/if}
+<div class="flex min-h-dvh flex-col">
+	{#if !bare}
+		<header
+			class="sticky top-0 z-30 border-b border-stone-200/70 bg-stone-50/80 backdrop-blur-md supports-[backdrop-filter]:bg-stone-50/70"
+		>
+			<div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+				<a
+					href={resolve('/')}
+					class="flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold text-stone-900"
+				>
+					<Logo class="size-10 shrink-0" />
+					<span class="hidden min-[380px]:inline">{SITE_NAME}</span>
+				</a>
+				<nav aria-label="Principal" class="flex items-center gap-1 text-sm">
+					{#if !data.user}
+						<a href={resolve('/login')} class="btn btn-primary btn-sm">Entrar</a>
+					{:else}
+						{#if data.isSuperadmin}
+							<a
+								href={resolve('/admin')}
+								aria-current={inAdmin ? 'page' : undefined}
+								class={[navLink, inAdmin && 'bg-stone-100 text-stone-900']}
+							>
+								Admin
+							</a>
+						{/if}
+						<span class="hidden max-w-48 truncate px-2 text-stone-500 md:inline">
+							{data.user.email}
+						</span>
+						<form method="POST" action="/logout">
+							<button type="submit" class={navLink}>Salir</button>
+						</form>
+					{/if}
+				</nav>
 			</div>
-		</div>
-	</header>
-{/if}
+		</header>
+	{/if}
 
-{@render children()}
+	<div class="flex-1">
+		{@render children()}
+	</div>
+
+	{#if !bare}
+		<footer class="mt-16 border-t border-stone-200 bg-white/60">
+			<div
+				class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+			>
+				<div class="flex items-center gap-2.5">
+					<Logo class="size-10 shrink-0" />
+					<p>
+						<span class="font-display font-semibold text-stone-700">{SITE_NAME}</span>
+						· Pesca a mosca, montaje y río.
+					</p>
+				</div>
+				<a
+					href={resolve('/rss.xml')}
+					data-sveltekit-reload
+					class="font-medium text-stone-600 hover:text-river-700"
+				>
+					RSS
+				</a>
+			</div>
+		</footer>
+	{/if}
+</div>

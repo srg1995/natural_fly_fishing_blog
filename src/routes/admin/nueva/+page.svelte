@@ -26,8 +26,7 @@
 	let photoCount = $state(0);
 	let uploadProgress: { done: number; total: number } | null = $state(null);
 
-	const inputClass =
-		'mt-1 block w-full rounded-md border-stone-300 text-sm focus:border-stone-500 focus:ring-stone-500';
+	const inputClass = 'field';
 
 	const example = `---
 type: montaje_moscas
@@ -100,7 +99,7 @@ El cuerpo de la entrada en **Markdown**.`;
 
 {#snippet detailInput(field: DetailField)}
 	<label class={['block', field.kind === 'textarea' && 'sm:col-span-2']}>
-		<span class="text-sm font-medium text-stone-700">
+		<span class="field-label">
 			{field.label}{#if field.required}<span class="text-red-700"> *</span>{/if}
 		</span>
 		{#if field.kind === 'textarea'}
@@ -124,8 +123,10 @@ El cuerpo de la entrada en **Markdown**.`;
 	</label>
 {/snippet}
 
-<main class="mx-auto max-w-3xl px-4 py-10">
-	<h1 class="text-3xl font-bold tracking-tight text-stone-900">Nueva entrada</h1>
+<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+	<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+		Nueva entrada
+	</h1>
 
 	<div class="mt-6 flex gap-1 border-b border-stone-200" role="tablist">
 		{#each [['formulario', 'Formulario'], ['archivo', 'Archivo Markdown']] as const as [key, label] (key)}
@@ -135,9 +136,9 @@ El cuerpo de la entrada en **Markdown**.`;
 				aria-selected={mode === key}
 				onclick={() => (mode = key)}
 				class={[
-					'-mb-px border-b-2 px-4 py-2 text-sm font-medium',
+					'-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors',
 					mode === key
-						? 'border-stone-900 text-stone-900'
+						? 'border-river-700 text-river-800'
 						: 'border-transparent text-stone-500 hover:text-stone-800'
 				]}
 			>
@@ -152,31 +153,27 @@ El cuerpo de la entrada en **Markdown**.`;
 			action="?/importar"
 			enctype="multipart/form-data"
 			use:enhance={withPending}
-			class="space-y-4 rounded-xl border border-stone-200 bg-white p-6"
+			class="space-y-4 card p-6"
 		>
 			<label class="block">
-				<span class="text-sm font-medium text-stone-700">Archivo .md</span>
+				<span class="field-label">Archivo .md</span>
 				<input
 					type="file"
 					name="file"
 					accept=".md,.markdown,text/markdown"
 					required
-					class="mt-1 block w-full text-sm text-stone-700 file:mr-4 file:rounded-md file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-stone-200"
+					class="file-field"
 				/>
 			</label>
 			{#if form?.importError}
-				<p class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+				<p class="notice notice-error" role="alert">
 					{form.importError}
 				</p>
 			{/if}
 			<p class="text-sm text-stone-500">
 				Se cargará en el formulario para que lo revises antes de guardar.
 			</p>
-			<button
-				type="submit"
-				disabled={submitting}
-				class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60"
-			>
+			<button type="submit" disabled={submitting} class="btn btn-primary">
 				{submitting ? 'Importando…' : 'Importar'}
 			</button>
 		</form>
@@ -213,24 +210,21 @@ El cuerpo de la entrada en **Markdown**.`;
 				action="?/crear"
 				enctype="multipart/form-data"
 				use:enhance={submitEntry}
-				class="mt-6 space-y-6 rounded-xl border border-stone-200 bg-white p-6"
+				class="mt-6 space-y-6 card p-6"
 			>
 				{#if form?.created}
-					<p class="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+					<p class="notice notice-success">
 						Entrada creada.
-						<a
-							href={resolve('/entries/[slug]', { slug: form.created.slug })}
-							class="font-medium underline">Verla</a
-						>
+						<a href={resolve('/entries/[slug]', { slug: form.created.slug })} class="link">Verla</a>
 					</p>
 				{/if}
 				{#if form?.importedFrom}
-					<p class="rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-800">
+					<p class="notice notice-info">
 						Importado de <strong>{form.importedFrom}</strong>. Revisa los campos y guarda.
 					</p>
 				{/if}
 				{#if form?.message}
-					<p class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+					<p class="notice notice-error" role="alert">
 						{form.message}
 					</p>
 				{/if}
@@ -255,7 +249,7 @@ El cuerpo de la entrada en **Markdown**.`;
 
 					<div class="grid grid-cols-2 gap-4">
 						<label class="block">
-							<span class="text-sm font-medium text-stone-700">Estado</span>
+							<span class="field-label">Estado</span>
 							<select name="status" value={values.status ?? 'draft'} class={inputClass}>
 								{#each Object.entries(ENTRY_STATUSES) as [key, label] (key)}
 									<option value={key}>{label}</option>
@@ -265,7 +259,7 @@ El cuerpo de la entrada en **Markdown**.`;
 						</label>
 
 						<label class="block">
-							<span class="text-sm font-medium text-stone-700">Visibilidad</span>
+							<span class="field-label">Visibilidad</span>
 							<select name="visibility" value={values.visibility ?? 'private'} class={inputClass}>
 								{#each Object.entries(ENTRY_VISIBILITIES) as [key, label] (key)}
 									<option value={key}>{label}</option>
@@ -284,7 +278,7 @@ El cuerpo de la entrada en **Markdown**.`;
 					</label>
 
 					<label class="block">
-						<span class="text-sm font-medium text-stone-700">Slug</span>
+						<span class="field-label">Slug</span>
 						<input
 							name="slug"
 							value={values.slug ?? ''}
@@ -295,7 +289,7 @@ El cuerpo de la entrada en **Markdown**.`;
 					</label>
 
 					<label class="block">
-						<span class="text-sm font-medium text-stone-700">Fecha de publicación</span>
+						<span class="field-label">Fecha de publicación</span>
 						<input
 							name="published_at"
 							type="date"
@@ -306,12 +300,12 @@ El cuerpo de la entrada en **Markdown**.`;
 					</label>
 
 					<label class="block sm:col-span-2">
-						<span class="text-sm font-medium text-stone-700">Entradilla</span>
+						<span class="field-label">Entradilla</span>
 						<input name="excerpt" value={values.excerpt ?? ''} class={inputClass} />
 					</label>
 
 					<label class="block sm:col-span-2">
-						<span class="text-sm font-medium text-stone-700">Vídeo de YouTube</span>
+						<span class="field-label">Vídeo de YouTube</span>
 						<input
 							name="video"
 							type="url"
@@ -323,7 +317,7 @@ El cuerpo de la entrada en **Markdown**.`;
 					</label>
 				</div>
 
-				<fieldset class="rounded-lg border border-stone-200 p-4">
+				<fieldset class="rounded-xl border border-river-100 bg-river-50/40 p-4">
 					<legend class="px-1 text-sm font-semibold text-stone-900"
 						>{ENTRY_TYPES[type].label}</legend
 					>
@@ -335,7 +329,7 @@ El cuerpo de la entrada en **Markdown**.`;
 				</fieldset>
 
 				<label class="block">
-					<span class="text-sm font-medium text-stone-700">Cuerpo (Markdown)</span>
+					<span class="field-label">Cuerpo (Markdown)</span>
 					<textarea
 						name="body"
 						rows="16"
@@ -344,14 +338,14 @@ El cuerpo de la entrada en **Markdown**.`;
 				</label>
 
 				<label class="block">
-					<span class="text-sm font-medium text-stone-700">Fotos</span>
+					<span class="field-label">Fotos</span>
 					<input
 						type="file"
 						name="images"
 						accept="image/*"
 						multiple
 						onchange={(e) => (photoCount = e.currentTarget.files?.length ?? 0)}
-						class="mt-1 block w-full text-sm text-stone-700 file:mr-4 file:rounded-md file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-stone-200"
+						class="file-field"
 					/>
 					<span class="mt-1 block text-sm text-stone-500">
 						{photoCount > 0
@@ -361,11 +355,7 @@ El cuerpo de la entrada en **Markdown**.`;
 				</label>
 
 				<div class="flex justify-end">
-					<button
-						type="submit"
-						disabled={submitting}
-						class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60"
-					>
+					<button type="submit" disabled={submitting} class="btn btn-primary">
 						{#if uploadProgress}
 							Subiendo foto {Math.min(uploadProgress.done + 1, uploadProgress.total)} de {uploadProgress.total}…
 						{:else}

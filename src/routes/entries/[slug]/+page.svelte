@@ -53,40 +53,50 @@
 	modifiedTime={entry.updated_at}
 />
 
-<article class="mx-auto max-w-3xl px-4 py-10 sm:py-16">
+<article class="mx-auto max-w-3xl px-4 pt-8 pb-6 sm:px-6 sm:pt-12">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<a href={resolve('/')} class="text-sm text-stone-500 hover:text-stone-800">← Volver al blog</a>
+		<a
+			href={resolve('/')}
+			class="group inline-flex items-center gap-1 text-sm font-medium text-stone-500 transition-colors hover:text-river-700"
+		>
+			<span class="transition-transform group-hover:-translate-x-0.5">←</span> Volver al blog
+		</a>
 
 		{#if data.isSuperadmin}
 			<PublicationControls {entry} />
 		{/if}
 	</div>
 	{#if form?.message}
-		<p class="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+		<p class="mt-3 notice notice-error" role="alert">
 			{form.message}
 		</p>
 	{/if}
 
-	<header class="mt-6">
+	<header class="mt-8">
 		<p class="flex flex-wrap items-center gap-2 text-sm text-stone-500">
-			<span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700">
+			<a
+				href={resolve(`/?tipo=${entry.type}`)}
+				class="rounded-full bg-river-50 px-2.5 py-0.5 text-xs font-medium text-river-800 transition-colors hover:bg-river-100"
+			>
 				{typeInfo.label}
-			</span>
+			</a>
 			<time datetime={entry.published_at ?? entry.created_at}>{date}</time>
 			{#if data.isSuperadmin || entry.visibility === 'private'}
 				<PublicationBadges {entry} />
 			{/if}
 		</p>
-		<h1 class="mt-3 text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
+		<h1
+			class="mt-4 font-display text-4xl leading-tight font-semibold tracking-tight text-stone-900 sm:text-5xl"
+		>
 			{entry.title}
 		</h1>
 		{#if entry.excerpt}
-			<p class="mt-4 text-lg text-stone-600">{entry.excerpt}</p>
+			<p class="mt-4 text-xl text-pretty text-stone-600">{entry.excerpt}</p>
 		{/if}
 	</header>
 
 	{#if data.images.length > 0}
-		<div class="mt-8">
+		<div class="mt-10">
 			<ImageCarousel images={data.images} alt={entry.title} />
 		</div>
 	{/if}
@@ -99,11 +109,13 @@
 
 	{#if details.length > 0}
 		<dl
-			class="mt-8 grid gap-x-6 gap-y-3 rounded-xl border border-stone-200 bg-stone-50 p-5 sm:grid-cols-2"
+			class="mt-10 grid gap-x-6 gap-y-4 rounded-2xl border border-river-100 bg-river-50/60 p-5 sm:grid-cols-2 sm:p-6"
 		>
 			{#each details as detail (detail.label)}
 				<div>
-					<dt class="text-xs font-medium tracking-wide text-stone-500 uppercase">{detail.label}</dt>
+					<dt class="text-xs font-semibold tracking-wider text-river-700 uppercase">
+						{detail.label}
+					</dt>
 					<dd class="mt-0.5 text-stone-900">{detail.value}</dd>
 				</div>
 			{/each}
@@ -111,25 +123,33 @@
 	{/if}
 
 	{#if data.html}
-		<div class="prose prose-lg mt-10 max-w-none prose-stone">
+		<div
+			class="prose prose-lg mt-10 max-w-none prose-stone prose-headings:font-display prose-headings:font-semibold prose-a:text-river-700 prose-a:decoration-river-300 prose-a:underline-offset-4 hover:prose-a:decoration-river-600 prose-blockquote:border-river-300 prose-img:rounded-xl"
+		>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown written by superadmins only (RLS) -->
 			{@html data.html}
 		</div>
 	{/if}
 
 	{#if data.isSuperadmin}
-		<section class="mt-12 space-y-4 border-t border-stone-200 pt-8">
-			<h2 class="text-lg font-semibold text-stone-900">Fotos</h2>
-			<p class="text-sm text-stone-500">La primera foto es la portada.</p>
+		<section class="mt-14 space-y-4 card p-5 sm:p-6">
+			<div>
+				<h2 class="text-lg font-semibold text-stone-900">Fotos</h2>
+				<p class="text-sm text-stone-500">La primera foto es la portada.</p>
+			</div>
 
 			{#if data.images.length > 0}
 				<ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
 					{#each data.images as image, i (image.id)}
 						<li class="relative">
-							<img src={image.url} alt="" class="aspect-square w-full rounded-lg object-cover" />
+							<img
+								src={image.url}
+								alt=""
+								class="aspect-square w-full rounded-lg object-cover ring-1 ring-stone-900/5"
+							/>
 							{#if i === 0}
 								<span
-									class="absolute top-1 left-1 rounded bg-stone-900/80 px-1.5 py-0.5 text-xs text-white"
+									class="absolute top-1.5 left-1.5 rounded-md bg-river-800/90 px-1.5 py-0.5 text-xs font-medium text-white"
 								>
 									Portada
 								</span>
@@ -141,7 +161,7 @@
 									deleteDialogOpen = true;
 								}}
 								aria-label="Borrar foto"
-								class="absolute top-1 right-1 rounded bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 hover:bg-white"
+								class="absolute top-1.5 right-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 shadow-sm transition hover:bg-white"
 							>
 								Borrar
 							</button>
@@ -173,9 +193,9 @@
 			<ImageUploader entryId={entry.id} nextPosition={data.nextImagePosition} />
 		</section>
 
-		<section class="mt-12 space-y-4 border-t border-stone-200 pt-8">
+		<section class="mt-6 space-y-4 card p-5 sm:p-6">
 			<h2 class="text-lg font-semibold text-stone-900">Vídeo</h2>
-			<form method="POST" action="?/guardarVideo" use:enhance class="space-y-2">
+			<form method="POST" action="?/guardarVideo" use:enhance class="space-y-3">
 				<input type="hidden" name="entryId" value={entry.id} />
 				<label class="block">
 					<span class="text-sm text-stone-500">
@@ -186,18 +206,13 @@
 						type="url"
 						value={form?.video ?? (entry.youtube_id ? youTubeWatchUrl(entry.youtube_id) : '')}
 						placeholder="https://www.youtube.com/watch?v=…"
-						class="mt-1 block w-full rounded-md border-stone-300 text-sm focus:border-stone-500 focus:ring-stone-500"
+						class="field"
 					/>
 				</label>
 				{#if form?.videoError}
 					<p class="text-sm text-red-700" role="alert">{form.videoError}</p>
 				{/if}
-				<button
-					type="submit"
-					class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700"
-				>
-					Guardar vídeo
-				</button>
+				<button type="submit" class="btn btn-primary">Guardar vídeo</button>
 			</form>
 		</section>
 	{/if}

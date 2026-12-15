@@ -4,7 +4,9 @@
 	let { id, title }: { id: string; title: string } = $props();
 </script>
 
-<div class="aspect-video w-full overflow-hidden rounded-xl bg-stone-900">
+<div
+	class="aspect-video w-full overflow-hidden rounded-2xl bg-stone-900 shadow-sm ring-1 ring-stone-900/5"
+>
 	<iframe
 		src={youTubeEmbedUrl(id)}
 		{title}

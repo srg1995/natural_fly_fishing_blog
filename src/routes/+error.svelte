@@ -9,20 +9,15 @@
 <!-- Error pages never belong in search results. -->
 <Seo title={notFound ? 'Página no encontrada' : 'Error'} noindex />
 
-<main class="mx-auto max-w-3xl px-4 py-10 sm:py-16">
-	<p class="text-sm font-medium text-stone-500">Error {page.status}</p>
-	<h1 class="mt-1 text-4xl font-bold tracking-tight text-stone-900">
+<main class="mx-auto max-w-xl px-4 py-20 text-center sm:py-28">
+	<p class="text-sm font-semibold tracking-wider text-river-700 uppercase">Error {page.status}</p>
+	<h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
 		{notFound ? 'Página no encontrada' : 'Algo ha fallado'}
 	</h1>
-	<p class="mt-3 text-stone-600">
+	<p class="mt-4 text-lg text-stone-600">
 		{notFound
 			? 'La página que buscas no existe o ya no está disponible.'
 			: (page.error?.message ?? 'Inténtalo de nuevo en unos minutos.')}
 	</p>
-	<a
-		href={resolve('/')}
-		class="mt-8 inline-block font-medium text-stone-800 underline underline-offset-4"
-	>
-		Volver al blog
-	</a>
+	<a href={resolve('/')} class="btn mt-8 btn-primary">Volver al blog</a>
 </main>

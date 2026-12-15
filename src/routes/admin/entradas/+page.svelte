@@ -13,27 +13,26 @@
 
 <Seo title="Entradas · Admin" noindex />
 
-<main class="mx-auto max-w-3xl px-4 py-10">
+<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
 	<div class="flex items-center justify-between gap-4">
-		<h1 class="text-3xl font-bold tracking-tight text-stone-900">Entradas</h1>
-		<a
-			href={resolve('/admin/nueva')}
-			class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700"
-		>
-			Nueva entrada
-		</a>
+		<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+			Entradas
+		</h1>
+		<a href={resolve('/admin/nueva')} class="btn btn-primary"> Nueva entrada </a>
 	</div>
 
 	{#if data.entries.length === 0}
 		<p class="mt-8 text-stone-500">Todavía no hay entradas.</p>
 	{:else}
-		<ul class="mt-8 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+		<ul class="mt-8 divide-y divide-stone-200 overflow-hidden card">
 			{#each data.entries as entry (entry.id)}
-				<li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+				<li
+					class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-stone-50"
+				>
 					<div class="min-w-0">
 						<a
 							href={resolve('/entries/[slug]', { slug: entry.slug })}
-							class="font-medium text-stone-900 hover:underline"
+							class="font-medium text-stone-900 hover:text-river-700 hover:underline"
 						>
 							{entry.title}
 						</a>
@@ -47,7 +46,7 @@
 						<PublicationControls {entry} />
 					</div>
 					{#if form?.message && form.id === entry.id}
-						<p class="w-full text-sm text-red-700" role="alert">{form.message}</p>
+						<p class="w-full notice notice-error" role="alert">{form.message}</p>
 					{/if}
 				</li>
 			{/each}

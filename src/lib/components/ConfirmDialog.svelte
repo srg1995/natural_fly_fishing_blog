@@ -67,19 +67,10 @@
 			{#each Object.entries(fields) as [name, value] (name)}
 				<input type="hidden" {name} {value} />
 			{/each}
-			<button
-				type="button"
-				onclick={() => (open = false)}
-				disabled={pending}
-				class="rounded-lg px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-60"
-			>
+			<button type="button" onclick={() => (open = false)} disabled={pending} class="btn btn-ghost">
 				Cancelar
 			</button>
-			<button
-				type="submit"
-				disabled={pending}
-				class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 disabled:opacity-60"
-			>
+			<button type="submit" disabled={pending} class="btn btn-danger">
 				{pending ? pendingLabel : confirmLabel}
 			</button>
 		</form>

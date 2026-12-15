@@ -15,8 +15,7 @@
 		};
 	};
 
-	const buttonClass =
-		'rounded-md border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-50 disabled:opacity-60';
+	const buttonClass = 'btn btn-sm btn-secondary';
 </script>
 
 <div class="flex flex-wrap items-center gap-2">
@@ -42,9 +41,7 @@
 		<button
 			type="submit"
 			disabled={pending}
-			class={entry.status === 'published'
-				? buttonClass
-				: 'rounded-md bg-stone-900 px-3 py-1 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60'}
+			class={entry.status === 'published' ? buttonClass : 'btn btn-primary btn-sm'}
 		>
 			{entry.status === 'published' ? 'Pasar a borrador' : 'Publicar'}
 		</button>
