@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
-import type { UserRole } from '#lib/entries.ts';
+import { parseUserRole, routeAccess, safeRedirectTarget } from '#lib/server/access.ts';
 
 const supabase: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
@@ -47,26 +47,28 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	event.locals.role = null;
 
 	if (user) {
-		const { data: profile } = await event.locals.supabase
+		const { data: profile, error: profileError } = await event.locals.supabase
 			.from('profiles')
 			.select('role')
 			.eq('id', user.id)
 			.maybeSingle();
-		event.locals.role = (profile?.role as UserRole | undefined) ?? 'reader';
+		// A failed read or a missing profile leaves the user as a reader: errors never grant permissions.
+		if (profileError) console.error('[roles]', profileError.code, profileError.message);
+		event.locals.role = parseUserRole(profile?.role);
 	}
 
-	const { pathname } = event.url;
+	const { pathname, search } = event.url;
 
 	if (user && pathname === '/login') {
-		redirect(303, '/');
+		redirect(303, safeRedirectTarget(event.url.searchParams.get('redirectTo')));
 	}
 
 	// Covers both page loads and form actions under /admin. RLS enforces the same rule in the database.
-	const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
-	if (isAdminRoute && !user) {
-		redirect(303, `/login?redirectTo=${encodeURIComponent(pathname + event.url.search)}`);
+	const access = routeAccess(pathname, Boolean(user), event.locals.role);
+	if (access === 'login') {
+		redirect(303, `/login?redirectTo=${encodeURIComponent(pathname + search)}`);
 	}
-	if (isAdminRoute && event.locals.role !== 'superadmin') {
+	if (access === 'forbidden') {
 		redirect(303, '/');
 	}
 

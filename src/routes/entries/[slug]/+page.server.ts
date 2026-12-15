@@ -87,8 +87,14 @@ export const actions = {
 			.remove([image.path]);
 		if (storageError) return fail(500, { message: storageError.message });
 
-		const { error: deleteError } = await locals.supabase.from('entry_images').delete().eq('id', id);
+		const { data: deleted, error: deleteError } = await locals.supabase
+			.from('entry_images')
+			.delete()
+			.eq('id', id)
+			.select('id');
 		if (deleteError) return fail(500, { message: deleteError.message });
+		// RLS blocks without an error: it just deletes no rows.
+		if (!deleted?.length) return fail(403, { message: 'No tienes permiso para borrarla' });
 
 		return { message: null };
 	}
