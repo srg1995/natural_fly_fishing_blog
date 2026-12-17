@@ -1,12 +1,14 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import PublicationBadges from '#lib/components/PublicationBadges.svelte';
 	import { ENTRY_TYPE_KEYS, ENTRY_TYPES } from '#lib/entries.ts';
 	import type { ActivityKind } from '#lib/server/dashboard.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+	let inviting = $state(false);
 
 	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
 	const numberFormat = new Intl.NumberFormat('es-ES');
@@ -128,6 +130,52 @@
 			</p>
 		</section>
 	</div>
+
+	<section aria-labelledby="invitar" class="mt-6 card p-5">
+		<h2 id="invitar" class="font-semibold text-stone-900">Invitar a un lector</h2>
+		<p class="mt-1 text-sm text-stone-500">
+			Recibirá un email para elegir su contraseña y podrá leer las entradas privadas.
+		</p>
+		{#if data.canInvite}
+			<form
+				method="POST"
+				action="?/invitar"
+				class="mt-4 flex flex-wrap gap-2"
+				use:enhance={() => {
+					inviting = true;
+					return async ({ update }) => {
+						await update();
+						inviting = false;
+					};
+				}}
+			>
+				<label class="min-w-56 flex-1">
+					<span class="sr-only">Email del lector</span>
+					<input
+						type="email"
+						name="email"
+						required
+						autocomplete="off"
+						placeholder="lector@ejemplo.com"
+						class="field mt-0"
+					/>
+				</label>
+				<button type="submit" disabled={inviting} class="btn btn-primary">
+					{inviting ? 'Enviando…' : 'Enviar invitación'}
+				</button>
+			</form>
+			{#if form?.inviteMessage}
+				<p class="mt-3 notice notice-success" role="status">{form.inviteMessage}</p>
+			{:else if form?.inviteError}
+				<p class="mt-3 notice notice-error" role="alert">{form.inviteError}</p>
+			{/if}
+		{:else}
+			<p class="mt-3 notice notice-info">
+				Para invitar desde aquí, añade <code>SUPABASE_SECRET_KEY</code> en las variables de entorno de
+				Vercel y vuelve a desplegar.
+			</p>
+		{/if}
+	</section>
 
 	<section aria-labelledby="actividad" class="mt-6">
 		<h2 id="actividad" class="font-semibold text-stone-900">Actividad reciente</h2>
