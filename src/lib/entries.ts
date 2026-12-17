@@ -112,6 +112,13 @@ export interface Entry {
 	updated_at: string;
 }
 
+/**
+ * Columns of Entry, to select instead of `*`: entries also has a `search` tsvector (full-text index)
+ * that is large and never needed outside the query itself.
+ */
+export const ENTRY_COLUMNS =
+	'id, type, slug, title, excerpt, body, youtube_id, status, visibility, published_at, created_at, updated_at';
+
 export type DetailRow = Record<string, string | number | string[] | null>;
 
 // Detail tables are 1:1 with entries, so PostgREST embeds them as an object (or null).

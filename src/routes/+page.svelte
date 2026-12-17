@@ -3,6 +3,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { ENTRY_TYPES, ENTRY_TYPE_KEYS, ENTRY_VISIBILITIES } from '#lib/entries.ts';
+	import { MAX_QUERY_LENGTH } from '#lib/search.ts';
 	import { TYPE_DESCRIPTIONS } from '#lib/seo.ts';
 	import type { PageProps } from './$types';
 
@@ -10,17 +11,26 @@
 
 	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
 
-	const filters = [
-		{ key: null, label: 'Todas', href: resolve('/') },
+	// Filter links keep the current search, so ?tipo= and ?q= combine.
+	function homeHref(tipo: string | null, q: string | null) {
+		const params = [tipo && `tipo=${tipo}`, q && `q=${encodeURIComponent(q)}`].filter(Boolean);
+		return resolve(params.length ? `/?${params.join('&')}` : '/');
+	}
+
+	let filters = $derived([
+		{ key: null, label: 'Todas', href: homeHref(null, data.q) },
 		...ENTRY_TYPE_KEYS.map((key) => ({
 			key,
 			label: ENTRY_TYPES[key].label,
-			href: resolve(`/?tipo=${key}`)
+			href: homeHref(key, data.q)
 		}))
-	];
+	]);
 </script>
 
-{#if data.type}
+{#if data.q}
+	<!-- Search results are endless variations of the same pages: keep them out of search engines. -->
+	<Seo title="Buscar «{data.q}»" noindex />
+{:else if data.type}
 	<!-- Each type filter is its own landing page for searches like "montaje de moscas". -->
 	<Seo
 		title={ENTRY_TYPES[data.type].label}
@@ -51,9 +61,26 @@
 		{/if}
 	</section>
 
+	<form method="GET" action={resolve('/')} role="search" class="mt-8 flex max-w-xl gap-2">
+		<label for="buscar" class="sr-only">Buscar entradas</label>
+		<input
+			id="buscar"
+			type="search"
+			name="q"
+			value={data.q ?? ''}
+			maxlength={MAX_QUERY_LENGTH}
+			placeholder="Buscar: ninfa de cobre, Tajo…"
+			class="field mt-0 min-w-0 flex-1"
+		/>
+		{#if data.type}
+			<input type="hidden" name="tipo" value={data.type} />
+		{/if}
+		<button type="submit" class="btn btn-primary">Buscar</button>
+	</form>
+
 	<nav
 		aria-label="Filtrar por tipo"
-		class="-mx-4 mt-8 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+		class="-mx-4 mt-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
 	>
 		{#each filters as filter (filter.key)}
 			<a
@@ -74,14 +101,30 @@
 
 	{#if data.entries.length === 0}
 		<div class="mt-10 card px-6 py-16 text-center">
-			<p class="font-display text-xl text-stone-800">
-				{data.type ? 'No hay entradas de este tipo.' : 'Todavía no hay entradas.'}
+			<p class="font-display text-xl text-stone-800" role={data.q ? 'status' : undefined}>
+				{#if data.q}
+					No hay resultados para «{data.q}»{data.type
+						? ` en ${ENTRY_TYPES[data.type].label.toLowerCase()}`
+						: ''}.
+				{:else}
+					{data.type ? 'No hay entradas de este tipo.' : 'Todavía no hay entradas.'}
+				{/if}
 			</p>
-			{#if data.type}
+			{#if data.q}
+				<p class="mt-2 text-stone-600">Prueba con otras palabras o quita el filtro de tipo.</p>
+				<a href={homeHref(data.type, null)} class="mt-3 inline-block link">Quitar la búsqueda</a>
+			{:else if data.type}
 				<a href={resolve('/')} class="mt-3 inline-block link">Ver todas las entradas</a>
 			{/if}
 		</div>
 	{:else}
+		{#if data.q}
+			<p class="mt-8 text-stone-600" role="status">
+				{data.entries.length}
+				{data.entries.length === 1 ? 'resultado' : 'resultados'} para «{data.q}».
+				<a href={homeHref(data.type, null)} class="link">Quitar la búsqueda</a>
+			</p>
+		{/if}
 		<ul class="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2">
 			{#each data.entries as entry, i (entry.id)}
 				{@const featured = i === 0}

@@ -1,6 +1,6 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { marked } from 'marked';
-import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
+import { ENTRY_COLUMNS, ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
@@ -11,7 +11,7 @@ export const load = async ({ params, locals, url }) => {
 	const { data: entry, error: err } = await locals.supabase
 		.from('entries')
 		.select(
-			'*, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_images(id, path, position)'
+			`${ENTRY_COLUMNS}, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_images(id, path, position)`
 		)
 		.eq('slug', params.slug)
 		.order('position', { referencedTable: 'entry_images' })

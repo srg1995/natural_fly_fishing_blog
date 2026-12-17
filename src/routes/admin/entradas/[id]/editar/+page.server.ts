@@ -1,6 +1,6 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
+import { ENTRY_COLUMNS, ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET } from '#lib/images.ts';
 import {
 	entryToFormValues,
@@ -23,7 +23,9 @@ export const load = async ({ params, locals }) => {
 	const id = entryId(params.id);
 	const { data: entry, error: err } = await locals.supabase
 		.from('entries')
-		.select('*, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*)')
+		.select(
+			`${ENTRY_COLUMNS}, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*)`
+		)
 		.eq('id', id)
 		.maybeSingle<EntryWithDetails>();
 
