@@ -112,6 +112,10 @@ Borra la base de datos **local** (pide confirmación), la recrea con las migraci
 
 Si falla al cargar los datos, lo normal es que producción se haya desviado de las migraciones (una columna o política cambiada desde el panel): compara `schema.sql` y `policies.json` del respaldo con [`supabase/migrations/`](supabase/migrations).
 
+### Detectar políticas cambiadas desde el panel
+
+`bun run db:policies` compara `policies.json` del último respaldo (o del que le pases como argumento) con las políticas de la base local, y lista las que solo están en producción, las que faltan y las que tienen otra condición o roles. La base local tiene que estar creada solo con las migraciones: un stack recién arrancado o `bunx supabase db reset` (borra los datos locales). Después de `db:restore` las políticas locales ya son las de producción y no saldría nada.
+
 ### Respaldo automático
 
 [`.github/workflows/backup.yml`](.github/workflows/backup.yml) hace el mismo respaldo cada lunes a las 03:17 UTC, o cuando se lanza a mano desde Actions → _Respaldo de producción_ → **Run workflow**. Lo comprime, lo cifra con GPG y lo guarda como artefacto del workflow durante 30 días. Necesita estos secretos en Settings → Secrets and variables → Actions:
@@ -230,30 +234,33 @@ Vale cualquier enlace (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`,
 
 ## Scripts
 
-| Comando              | Qué hace                                 |
-| -------------------- | ---------------------------------------- |
-| `bun run dev`        | Servidor de desarrollo                   |
-| `bun run build`      | Build de producción                      |
-| `bun run preview`    | Sirve el build de producción             |
-| `bun run check`      | Comprobación de tipos con `svelte-check` |
-| `bun run lint`       | Prettier + ESLint                        |
-| `bun run format`     | Formatea el código con Prettier          |
-| `bun run test`       | Tests con Vitest                         |
-| `bun run db:start`   | Arranca Supabase local (Docker)          |
-| `bun run db:stop`    | Para Supabase local                      |
-| `bun run db:env`     | Apunta `bun run dev` a Supabase local    |
-| `bun run db:backup`  | Respaldo de producción en `backups/`     |
-| `bun run db:restore` | Carga un respaldo en Supabase local      |
+| Comando               | Qué hace                                                      |
+| --------------------- | ------------------------------------------------------------- |
+| `bun run dev`         | Servidor de desarrollo                                        |
+| `bun run build`       | Build de producción                                           |
+| `bun run preview`     | Sirve el build de producción                                  |
+| `bun run check`       | Comprobación de tipos con `svelte-check`                      |
+| `bun run lint`        | Prettier + ESLint                                             |
+| `bun run format`      | Formatea el código con Prettier                               |
+| `bun run test`        | Tests con Vitest                                              |
+| `bun run db:start`    | Arranca Supabase local (Docker)                               |
+| `bun run db:stop`     | Para Supabase local                                           |
+| `bun run db:env`      | Apunta `bun run dev` a Supabase local                         |
+| `bun run db:backup`   | Respaldo de producción en `backups/`                          |
+| `bun run db:restore`  | Carga un respaldo en Supabase local                           |
+| `bun run db:test`     | Tests de RLS (pgTAP) en Supabase local                        |
+| `bun run db:policies` | Compara las políticas del último respaldo con las migraciones |
 
 ## CI/CD
 
 **Comprobaciones:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada PR y en cada push a `main`:
 
-| Trabajo      | Qué hace                                            |
-| ------------ | --------------------------------------------------- |
-| Tipos y lint | `bun run check` y `bun run lint`                    |
-| Tests        | `bun run test` (servidor y componentes en Chromium) |
-| Build        | `bun run build`                                     |
+| Trabajo      | Qué hace                                              |
+| ------------ | ----------------------------------------------------- |
+| Tipos y lint | `bun run check` y `bun run lint`                      |
+| Tests        | `bun run test` (servidor y componentes en Chromium)   |
+| Build        | `bun run build`                                       |
+| RLS          | `bun run db:test` sobre una base solo con migraciones |
 
 Usan valores de ejemplo para las variables de Supabase, porque SvelteKit las exige al arrancar.
 
