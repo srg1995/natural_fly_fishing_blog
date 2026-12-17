@@ -34,13 +34,20 @@ export function routeAccess(
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+// Entry pages live under /entradas; /entries is the old path, redirected (see redirects.ts) but
+// still guarded in case a request reaches it.
+const ENTRY_PREFIXES = ['/entradas', '/entries'];
+
 /**
- * Whether a request may write through an entry page (/entries/...), whose form actions all need a superadmin.
+ * Whether a request may write through an entry page (/entradas/...), whose form actions all need a superadmin.
  * Checked in hooks before the request reaches any action, on top of superadminOnly in each action and RLS.
  */
 export function canWriteEntryPage(method: string, pathname: string, role: UserRole | null) {
 	if (READ_METHODS.has(method.toUpperCase())) return true;
-	if (pathname !== '/entries' && !pathname.startsWith('/entries/')) return true;
+	const isEntryPath = ENTRY_PREFIXES.some(
+		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+	);
+	if (!isEntryPath) return true;
 	return role === 'superadmin';
 }
 

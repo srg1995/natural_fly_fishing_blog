@@ -53,7 +53,7 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 - **Tipos de hooks:** `Handle` y `sequence` vienen de `@sveltejs/kit/hooks`, no de `@sveltejs/kit`.
 - **`SubmitFunction`** viene de `$app/forms`.
 - **Opciones de enlaces:** `data-sveltekit-noscroll` se sustituye por `data-sveltekit-reset="false"`.
-- **Enlaces internos:** ESLint (`svelte/no-navigation-without-resolve`) exige `href={resolve('/ruta')}` de `$app/paths`. `resolve` admite parámetros y query: `resolve('/entries/[slug]', { slug })`, ``resolve(`/?tipo=${key}`)``.
+- **Enlaces internos:** ESLint (`svelte/no-navigation-without-resolve`) exige `href={resolve('/ruta')}` de `$app/paths`. `resolve` admite parámetros y query: `resolve('/entradas/[slug]', { slug })`, ``resolve(`/?tipo=${key}`)``.
 - **Alias `#lib`:** es un subpath import de `package.json` y **requiere extensión**: `import … from '#lib/entries.ts'`.
 - **Acciones:** usa `export const actions = { … } satisfies Actions` (no `: Actions`) para que `form` quede tipado en la página.
 
@@ -77,11 +77,11 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 | `published` + `public`  |     ✓      |    ✓     |      ✓       |
 
 - **RLS es la fuente de verdad.** Cada visitante recibe lo que RLS le deja leer. Si una consulta devuelve menos filas de las esperadas, piensa primero en RLS.
-- **Protección extra sin sesión:** la portada y `/entries/[slug]` también filtran `visibility = 'public'` cuando no hay sesión. Se añadió después de que una política mal configurada en producción mostrara entradas privadas a visitantes anónimos. No lo quites.
+- **Protección extra sin sesión:** la portada y `/entradas/[slug]` también filtran `visibility = 'public'` cuando no hay sesión. Se añadió después de que una política mal configurada en producción mostrara entradas privadas a visitantes anónimos. No lo quites.
 - **Comprobar RLS de verdad:** consulta la API REST con la publishable key y sin sesión (`curl "$URL/rest/v1/entries?select=slug,status,visibility" -H "apikey: $KEY"`), o en SQL con `set role anon;`. Las políticas que están en producción pueden no coincidir con las migraciones si alguna no se aplicó o se tocó desde el panel.
 - **`es_admin()`** (SQL) devuelve `true` para el rol `superadmin`. Todas las políticas de escritura lo usan.
 - **Tablas de detalle y `entry_images`:** sus políticas de lectura usan `exists (select 1 from entries …)`. Esa subconsulta pasa por la RLS de `entries`, así que heredan su visibilidad.
-- **En la app,** `/admin` está protegido en los hooks, y eso cubre páginas y acciones. Una acción fuera de `/admin` que escriba datos (por ejemplo en `/entries/[slug]`) **debe comprobar `locals.role === 'superadmin'` por sí misma**.
+- **En la app,** `/admin` está protegido en los hooks, y eso cubre páginas y acciones. Una acción fuera de `/admin` que escriba datos (por ejemplo en `/entradas/[slug]`) **debe comprobar `locals.role === 'superadmin'` por sí misma**.
 - **Escrituras bloqueadas:** cuando RLS bloquea un `update` o `delete`, no da error: afecta a 0 filas. Añade `.select('id')` y comprueba que vuelve algo.
 - **Roles:** nadie puede cambiar su rol desde la app, porque `profiles` no tiene política de `update`.
 
@@ -92,4 +92,5 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 - **[`src/lib/server/entry-input.ts`](src/lib/server/entry-input.ts):** validación compartida por el formulario y la importación de Markdown ([`markdown-import.ts`](src/lib/server/markdown-import.ts), frontmatter YAML). Si cambias reglas, actualiza sus tests (`*.spec.ts`).
 - **Creación en dos pasos:** se inserta en `entries` y luego en la tabla de detalle. Si falla lo segundo, se borra la entrada; no hay transacción.
 - **Fotos** ([`src/lib/images.ts`](src/lib/images.ts)): el navegador las reduce a 2000 px en JPEG y las sube directamente al bucket privado `entry-images`, con la ruta `<entry_id>/<uuid>.jpg`. **No las pases por el servidor de la app**: Vercel corta las peticiones de más de 4,5 MB. El servidor las sirve con URLs firmadas de una hora (`signImagePaths`). La primera por `position` es la portada.
+- **Rutas antiguas:** las entradas viven en `/entradas/[slug]`. `/entries/…` redirige con 308 desde los hooks ([`redirects.ts`](src/lib/server/redirects.ts)) para no perder enlaces ni posicionamiento; no lo quites.
 - **Markdown:** `entries.body` se convierte a HTML en el servidor con `marked` y se pinta con `{@html}`. Es aceptable porque solo los superadmins escriben. Si algún día escribe más gente, hay que sanear el HTML.

@@ -57,7 +57,7 @@ describe('structuredData', () => {
 	});
 
 	it('describes an entry as a BlogPosting', () => {
-		const url = 'https://example.com/entries/ninfa';
+		const url = 'https://example.com/entradas/ninfa';
 		expect(
 			structuredData(url, {
 				title: 'Ninfa',

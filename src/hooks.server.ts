@@ -8,6 +8,14 @@ import {
 	routeAccess,
 	safeRedirectTarget
 } from '#lib/server/access.ts';
+import { legacyEntryRedirect } from '#lib/server/redirects.ts';
+
+// Old /entries/<slug> URLs, before any Supabase work: they only ever redirect.
+const legacyRedirects: Handle = async ({ event, resolve }) => {
+	const target = legacyEntryRedirect(event.url.pathname, event.url.search);
+	if (target) return new Response(null, { status: 308, headers: { location: target } });
+	return resolve(event);
+};
 
 const supabase: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
@@ -86,4 +94,4 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle = sequence(supabase, authGuard);
+export const handle = sequence(legacyRedirects, supabase, authGuard);

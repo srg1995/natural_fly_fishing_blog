@@ -29,7 +29,7 @@ export function escapeXml(text: string): string {
 		.replace(/'/g, '&apos;');
 }
 
-const entryUrl = (origin: string, slug: string) => `${origin}/entries/${encodeURIComponent(slug)}`;
+const entryUrl = (origin: string, slug: string) => `${origin}/entradas/${encodeURIComponent(slug)}`;
 
 export function buildRss(origin: string, entries: FeedEntry[]): string {
 	const items = entries.map((entry) => {
