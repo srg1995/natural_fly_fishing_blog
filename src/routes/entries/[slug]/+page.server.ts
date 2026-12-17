@@ -4,10 +4,11 @@ import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
+import { pageCacheHeaders } from '#lib/server/cache.ts';
 import { signImagePaths } from '#lib/server/images.ts';
 import { parseYouTubeId } from '#lib/youtube.ts';
 
-export const load = async ({ params, locals, url }) => {
+export const load = async ({ params, locals, url, request, setHeaders }) => {
 	const { data: entry, error: err } = await locals.supabase
 		.from('entries')
 		.select(
@@ -24,6 +25,10 @@ export const load = async ({ params, locals, url }) => {
 		redirect(303, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
 	}
 	if (!entry) error(404, 'Entrada no encontrada');
+
+	// Only reached anonymously for public, published entries (checked above): those are the only
+	// ones the CDN may keep. Signed-in responses are `private, no-store`.
+	setHeaders(pageCacheHeaders(Boolean(locals.user), request.headers.get('cookie')));
 
 	const urls = await signImagePaths(
 		locals.supabase,
