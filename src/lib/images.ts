@@ -6,6 +6,35 @@ export const IMAGES_BUCKET = 'entry-images';
 const MAX_SIDE = 2000;
 const JPEG_QUALITY = 0.82;
 
+/** Same limit as the bucket's file_size_limit (see supabase/migrations): Storage rejects anything bigger. */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+/** Error from Storage, as supabase-js returns it (StorageApiError). */
+interface StorageUploadError {
+	message: string;
+	statusCode?: string;
+	code?: string;
+}
+
+/**
+ * Message for the uploader when Storage rejects a photo. The bucket enforces the size, the type
+ * and (through RLS) that the photo goes into the folder of an existing entry, whatever the browser sends.
+ */
+export function uploadErrorMessage(fileName: string, error: StorageUploadError) {
+	const code = error.code ?? '';
+	const status = error.statusCode ?? '';
+	if (code === 'EntityTooLarge' || status === '413') {
+		return `«${fileName}» pesa demasiado: el máximo son ${MAX_UPLOAD_BYTES / 1024 / 1024} MB.`;
+	}
+	if (code === 'InvalidMimeType' || status === '415') {
+		return `«${fileName}» no tiene un formato admitido: solo JPEG o WebP.`;
+	}
+	if (code === 'AccessDenied' || status === '403' || /row-level security/i.test(error.message)) {
+		return `No se pudo subir «${fileName}»: no tienes permiso o la entrada ya no existe. Recarga la página.`;
+	}
+	return `Error subiendo «${fileName}»: ${error.message}`;
+}
+
 export interface EntryImage {
 	id: string;
 	path: string;
@@ -62,6 +91,12 @@ export async function uploadEntryImages(
 			};
 		}
 
+		// Checked here too so a huge photo fails before spending the upload.
+		if (blob.size > MAX_UPLOAD_BYTES) {
+			await undo();
+			return { error: uploadErrorMessage(file.name, { message: '', code: 'EntityTooLarge' }) };
+		}
+
 		const path = `${entryId}/${crypto.randomUUID()}.jpg`;
 		const { error } = await supabase.storage
 			.from(IMAGES_BUCKET)
@@ -69,7 +104,7 @@ export async function uploadEntryImages(
 
 		if (error) {
 			await undo();
-			return { error: `Error subiendo «${file.name}»: ${error.message}` };
+			return { error: uploadErrorMessage(file.name, error as StorageUploadError) };
 		}
 		uploaded.push(path);
 	}
