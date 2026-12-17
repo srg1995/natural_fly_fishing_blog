@@ -3,6 +3,12 @@
 @plugin '@tailwindcss/typography';
 
 /*
+ * Dark mode follows the `dark` class on <html>, set before the first paint by the inline script in
+ * app.html: the saved choice (light, dark) or, by default, the system's prefers-color-scheme.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
  * Design tokens. Neutrals come from Tailwind's `stone`; `river` is the accent (deep river green)
  * and `moss` a warm secondary for small highlights. Headings use a serif stack that is already on
  * every system, so no web font is downloaded.
@@ -31,8 +37,14 @@
 
 @layer base {
 	html {
-		@apply bg-stone-50 text-stone-800 antialiased;
+		@apply bg-stone-50 text-stone-800 antialiased dark:bg-stone-950 dark:text-stone-200;
 		scroll-padding-top: 5rem;
+		color-scheme: light;
+	}
+
+	/* Native controls, scrollbars and form widgets switch too. */
+	html.dark {
+		color-scheme: dark;
 	}
 
 	h1,
@@ -42,11 +54,11 @@
 	}
 
 	::selection {
-		@apply bg-river-200 text-river-950;
+		@apply bg-river-200 text-river-950 dark:bg-river-800 dark:text-river-50;
 	}
 
 	:focus-visible {
-		@apply outline-2 outline-offset-2 outline-river-600;
+		@apply outline-2 outline-offset-2 outline-river-600 dark:outline-river-400;
 	}
 }
 
@@ -60,15 +72,15 @@
 }
 
 @utility btn-primary {
-	@apply bg-river-700 text-white shadow-sm hover:bg-river-800 active:bg-river-900;
+	@apply bg-river-700 text-white shadow-sm hover:bg-river-800 active:bg-river-900 dark:bg-river-600 dark:hover:bg-river-700 dark:active:bg-river-800;
 }
 
 @utility btn-secondary {
-	@apply border border-stone-300 bg-white text-stone-700 shadow-xs hover:border-river-300 hover:bg-river-50 hover:text-river-800;
+	@apply border border-stone-300 bg-white text-stone-700 shadow-xs hover:border-river-300 hover:bg-river-50 hover:text-river-800 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-river-700 dark:hover:bg-river-950/60 dark:hover:text-river-200;
 }
 
 @utility btn-ghost {
-	@apply text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+	@apply text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-50;
 }
 
 @utility btn-danger {
@@ -76,19 +88,19 @@
 }
 
 @utility field {
-	@apply mt-1 block w-full rounded-lg border-stone-300 bg-white text-sm shadow-xs transition duration-200 focus:border-river-500 focus:ring-river-500 motion-reduce:transition-none;
+	@apply mt-1 block w-full rounded-lg border-stone-300 bg-white text-sm shadow-xs transition duration-200 focus:border-river-500 focus:ring-river-500 motion-reduce:transition-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500;
 }
 
 @utility field-label {
-	@apply text-sm font-medium text-stone-700;
+	@apply text-sm font-medium text-stone-700 dark:text-stone-200;
 }
 
 @utility file-field {
-	@apply mt-1 block w-full text-sm text-stone-600 file:mr-4 file:rounded-lg file:border-0 file:bg-river-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-river-800 file:transition hover:file:bg-river-100;
+	@apply mt-1 block w-full text-sm text-stone-600 file:mr-4 file:rounded-lg file:border-0 file:bg-river-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-river-800 file:transition hover:file:bg-river-100 dark:text-stone-300 dark:file:bg-river-950 dark:file:text-river-200 dark:hover:file:bg-river-900;
 }
 
 @utility card {
-	@apply rounded-2xl border border-stone-200/80 bg-white shadow-xs;
+	@apply rounded-2xl border border-stone-200/80 bg-white shadow-xs dark:border-stone-800 dark:bg-stone-900;
 }
 
 @utility notice {
@@ -96,19 +108,19 @@
 }
 
 @utility notice-error {
-	@apply bg-red-50 text-red-700 ring-1 ring-red-600/10;
+	@apply bg-red-50 text-red-700 ring-1 ring-red-600/10 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-400/20;
 }
 
 @utility notice-success {
-	@apply bg-river-50 text-river-800 ring-1 ring-river-600/15;
+	@apply bg-river-50 text-river-800 ring-1 ring-river-600/15 dark:bg-river-950/60 dark:text-river-200 dark:ring-river-400/20;
 }
 
 @utility notice-info {
-	@apply bg-sky-50 text-sky-800 ring-1 ring-sky-600/10;
+	@apply bg-sky-50 text-sky-800 ring-1 ring-sky-600/10 dark:bg-sky-950/50 dark:text-sky-200 dark:ring-sky-400/20;
 }
 
 @utility link {
-	@apply font-medium text-river-700 underline decoration-river-300 underline-offset-4 transition-colors hover:text-river-900 hover:decoration-river-600;
+	@apply font-medium text-river-700 underline decoration-river-300 underline-offset-4 transition-colors hover:text-river-900 hover:decoration-river-600 dark:text-river-300 dark:decoration-river-700 dark:hover:text-river-200 dark:hover:decoration-river-400;
 }
 
 /* Cross-fade between pages (see onNavigate in +layout.svelte). */

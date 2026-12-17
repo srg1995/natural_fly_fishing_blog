@@ -18,25 +18,31 @@
 	};
 
 	const card = 'card p-5';
-	const cardLabel = 'text-sm text-stone-500';
-	const cardValue = 'mt-1 font-display text-3xl font-semibold tracking-tight text-stone-900';
-	const cardNote = 'mt-1 text-xs text-stone-500';
+	const cardLabel = 'text-sm text-stone-500 dark:text-stone-400';
+	const cardValue =
+		'mt-1 font-display text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50';
+	const cardNote = 'mt-1 text-xs text-stone-500 dark:text-stone-400';
 </script>
 
 <Seo title="Panel · Admin" noindex />
 
 <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-	<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+	<h1
+		class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl dark:text-stone-50"
+	>
 		Panel de administración
 	</h1>
-	<p class="mt-1 text-stone-500">Resumen del blog y accesos rápidos.</p>
+	<p class="mt-1 text-stone-500 dark:text-stone-400">Resumen del blog y accesos rápidos.</p>
 
 	<section aria-labelledby="resumen" class="mt-8">
 		<h2 id="resumen" class="sr-only">Resumen</h2>
 		<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 			<a
 				href={resolve('/admin/entradas')}
-				class={[card, 'transition hover:-translate-y-0.5 hover:border-river-300 hover:shadow-md']}
+				class={[
+					card,
+					'transition hover:-translate-y-0.5 hover:border-river-300 hover:shadow-md dark:hover:border-river-700'
+				]}
 			>
 				<p class={cardLabel}>Entradas</p>
 				<p class={cardValue}>{numberFormat.format(data.entries.total)}</p>
@@ -71,7 +77,9 @@
 
 	<div class="mt-6 grid gap-6 sm:grid-cols-2">
 		<section aria-labelledby="por-tipo" class={card}>
-			<h2 id="por-tipo" class="font-semibold text-stone-900">Entradas por tipo</h2>
+			<h2 id="por-tipo" class="font-semibold text-stone-900 dark:text-stone-50">
+				Entradas por tipo
+			</h2>
 			<ul class="mt-3 space-y-3">
 				{#each ENTRY_TYPE_KEYS as key (key)}
 					{@const count = data.entries.byType[key]}
@@ -79,13 +87,14 @@
 						<div class="flex justify-between text-sm">
 							<a
 								href={resolve(`/?tipo=${key}`)}
-								class="text-stone-700 hover:text-river-700 hover:underline"
+								class="text-stone-700 hover:text-river-700 hover:underline dark:text-stone-200 dark:hover:text-river-300"
 							>
 								{ENTRY_TYPES[key].label}
 							</a>
-							<span class="font-medium text-stone-900 tabular-nums">{count}</span>
+							<span class="font-medium text-stone-900 tabular-nums dark:text-stone-50">{count}</span
+							>
 						</div>
-						<div class="mt-1 h-1.5 rounded-full bg-stone-100" aria-hidden="true">
+						<div class="mt-1 h-1.5 rounded-full bg-stone-100 dark:bg-stone-800" aria-hidden="true">
 							<div
 								class="h-full rounded-full bg-river-600 transition-[width] duration-500"
 								style:width="{data.entries.total ? (count / data.entries.total) * 100 : 0}%"
@@ -97,7 +106,7 @@
 		</section>
 
 		<section aria-labelledby="accesos" class={card}>
-			<h2 id="accesos" class="font-semibold text-stone-900">Accesos rápidos</h2>
+			<h2 id="accesos" class="font-semibold text-stone-900 dark:text-stone-50">Accesos rápidos</h2>
 			<ul class="mt-3 space-y-2 text-sm">
 				<li>
 					<a href={resolve('/admin/nueva')} class="btn w-full justify-start btn-primary">
@@ -108,7 +117,9 @@
 					<a href={resolve('/admin/entradas')} class="btn w-full justify-start btn-secondary">
 						Gestionar entradas
 						{#if data.entries.drafts}
-							<span class="text-stone-500">({data.entries.drafts} borradores)</span>
+							<span class="text-stone-500 dark:text-stone-400"
+								>({data.entries.drafts} borradores)</span
+							>
 						{/if}
 					</a>
 				</li>
@@ -116,7 +127,7 @@
 					<a href={resolve('/')} class="btn w-full justify-start btn-secondary"> Ver el blog </a>
 				</li>
 			</ul>
-			<p class="mt-4 text-xs text-stone-500">
+			<p class="mt-4 text-xs text-stone-500 dark:text-stone-400">
 				{#if data.images === null}
 					No se han podido contar las fotos.
 				{:else}
@@ -130,23 +141,25 @@
 	</div>
 
 	<section aria-labelledby="actividad" class="mt-6">
-		<h2 id="actividad" class="font-semibold text-stone-900">Actividad reciente</h2>
+		<h2 id="actividad" class="font-semibold text-stone-900 dark:text-stone-50">
+			Actividad reciente
+		</h2>
 		{#if data.activity.length === 0}
-			<p class="mt-3 text-stone-500">Todavía no hay entradas.</p>
+			<p class="mt-3 text-stone-500 dark:text-stone-400">Todavía no hay entradas.</p>
 		{:else}
-			<ul class="mt-3 divide-y divide-stone-200 overflow-hidden card">
+			<ul class="mt-3 divide-y divide-stone-200 overflow-hidden card dark:divide-stone-800">
 				{#each data.activity as item (item.entry.id)}
 					<li
-						class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-stone-50"
+						class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-stone-50 dark:hover:bg-stone-900"
 					>
 						<div class="min-w-0">
 							<a
 								href={resolve('/entries/[slug]', { slug: item.entry.slug })}
-								class="font-medium text-stone-900 hover:text-river-700 hover:underline"
+								class="font-medium text-stone-900 hover:text-river-700 hover:underline dark:text-stone-50 dark:hover:text-river-300"
 							>
 								{item.entry.title}
 							</a>
-							<p class="text-sm text-stone-500">
+							<p class="text-sm text-stone-500 dark:text-stone-400">
 								{ACTIVITY_LABELS[item.kind]} el {dateFormat.format(new Date(item.at))} ·
 								{ENTRY_TYPES[item.entry.type].label}
 							</p>

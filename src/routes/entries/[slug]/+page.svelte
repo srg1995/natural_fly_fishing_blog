@@ -57,7 +57,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<a
 			href={resolve('/')}
-			class="group inline-flex items-center gap-1 text-sm font-medium text-stone-500 transition-colors hover:text-river-700"
+			class="group inline-flex items-center gap-1 text-sm font-medium text-stone-500 transition-colors hover:text-river-700 dark:text-stone-400 dark:hover:text-river-300"
 		>
 			<span class="transition-transform group-hover:-translate-x-0.5">←</span> Volver al blog
 		</a>
@@ -73,10 +73,10 @@
 	{/if}
 
 	<header class="mt-8">
-		<p class="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+		<p class="flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
 			<a
 				href={resolve(`/?tipo=${entry.type}`)}
-				class="rounded-full bg-river-50 px-2.5 py-0.5 text-xs font-medium text-river-800 transition-colors hover:bg-river-100"
+				class="rounded-full bg-river-50 px-2.5 py-0.5 text-xs font-medium text-river-800 transition-colors hover:bg-river-100 dark:bg-river-950/60 dark:text-river-200 dark:hover:bg-river-900"
 			>
 				{typeInfo.label}
 			</a>
@@ -86,12 +86,12 @@
 			{/if}
 		</p>
 		<h1
-			class="mt-4 font-display text-4xl leading-tight font-semibold tracking-tight text-stone-900 sm:text-5xl"
+			class="mt-4 font-display text-4xl leading-tight font-semibold tracking-tight text-stone-900 sm:text-5xl dark:text-stone-50"
 		>
 			{entry.title}
 		</h1>
 		{#if entry.excerpt}
-			<p class="mt-4 text-xl text-pretty text-stone-600">{entry.excerpt}</p>
+			<p class="mt-4 text-xl text-pretty text-stone-600 dark:text-stone-300">{entry.excerpt}</p>
 		{/if}
 	</header>
 
@@ -109,14 +109,16 @@
 
 	{#if details.length > 0}
 		<dl
-			class="mt-10 grid gap-x-6 gap-y-4 rounded-2xl border border-river-100 bg-river-50/60 p-5 sm:grid-cols-2 sm:p-6"
+			class="mt-10 grid gap-x-6 gap-y-4 rounded-2xl border border-river-100 bg-river-50/60 p-5 sm:grid-cols-2 sm:p-6 dark:border-river-900 dark:bg-river-950/40"
 		>
 			{#each details as detail (detail.label)}
 				<div>
-					<dt class="text-xs font-semibold tracking-wider text-river-700 uppercase">
+					<dt
+						class="text-xs font-semibold tracking-wider text-river-700 uppercase dark:text-river-300"
+					>
 						{detail.label}
 					</dt>
-					<dd class="mt-0.5 text-stone-900">{detail.value}</dd>
+					<dd class="mt-0.5 text-stone-900 dark:text-stone-50">{detail.value}</dd>
 				</div>
 			{/each}
 		</dl>
@@ -124,7 +126,7 @@
 
 	{#if data.html}
 		<div
-			class="prose prose-lg mt-10 max-w-none prose-stone prose-headings:font-display prose-headings:font-semibold prose-a:text-river-700 prose-a:decoration-river-300 prose-a:underline-offset-4 hover:prose-a:decoration-river-600 prose-blockquote:border-river-300 prose-img:rounded-xl"
+			class="prose prose-lg mt-10 max-w-none prose-stone dark:prose-invert prose-headings:font-display prose-headings:font-semibold prose-a:text-river-700 prose-a:decoration-river-300 prose-a:underline-offset-4 hover:prose-a:decoration-river-600 dark:prose-a:text-river-300 dark:prose-a:decoration-river-700 prose-blockquote:border-river-300 dark:prose-blockquote:border-river-700 prose-img:rounded-xl"
 		>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown written by superadmins only (RLS) -->
 			{@html data.html}
@@ -134,8 +136,8 @@
 	{#if data.isSuperadmin}
 		<section class="mt-14 space-y-4 card p-5 sm:p-6">
 			<div>
-				<h2 class="text-lg font-semibold text-stone-900">Fotos</h2>
-				<p class="text-sm text-stone-500">La primera foto es la portada.</p>
+				<h2 class="text-lg font-semibold text-stone-900 dark:text-stone-50">Fotos</h2>
+				<p class="text-sm text-stone-500 dark:text-stone-400">La primera foto es la portada.</p>
 			</div>
 
 			{#if data.images.length > 0}
@@ -145,7 +147,7 @@
 							<img
 								src={image.url}
 								alt=""
-								class="aspect-square w-full rounded-lg object-cover ring-1 ring-stone-900/5"
+								class="aspect-square w-full rounded-lg object-cover ring-1 ring-stone-900/5 dark:ring-white/10"
 							/>
 							{#if i === 0}
 								<span
@@ -161,7 +163,7 @@
 									deleteDialogOpen = true;
 								}}
 								aria-label="Borrar foto"
-								class="absolute top-1.5 right-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 shadow-sm transition hover:bg-white"
+								class="absolute top-1.5 right-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 shadow-sm transition hover:bg-white dark:bg-stone-900/90 dark:text-red-300 dark:hover:bg-stone-900"
 							>
 								Borrar
 							</button>
@@ -194,11 +196,11 @@
 		</section>
 
 		<section class="mt-6 space-y-4 card p-5 sm:p-6">
-			<h2 class="text-lg font-semibold text-stone-900">Vídeo</h2>
+			<h2 class="text-lg font-semibold text-stone-900 dark:text-stone-50">Vídeo</h2>
 			<form method="POST" action="?/guardarVideo" use:enhance class="space-y-3">
 				<input type="hidden" name="entryId" value={entry.id} />
 				<label class="block">
-					<span class="text-sm text-stone-500">
+					<span class="text-sm text-stone-500 dark:text-stone-400">
 						Enlace de YouTube. Déjalo vacío para quitar el vídeo.
 					</span>
 					<input
@@ -210,7 +212,7 @@
 					/>
 				</label>
 				{#if form?.videoError}
-					<p class="text-sm text-red-700" role="alert">{form.videoError}</p>
+					<p class="text-sm text-red-700 dark:text-red-300" role="alert">{form.videoError}</p>
 				{/if}
 				<button type="submit" class="btn btn-primary">Guardar vídeo</button>
 			</form>
