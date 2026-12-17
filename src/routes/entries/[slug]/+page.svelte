@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import AiSuggestion from '#lib/components/AiSuggestion.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import ImageCarousel from '#lib/components/ImageCarousel.svelte';
 	import ImageUploader from '#lib/components/ImageUploader.svelte';
@@ -9,6 +10,7 @@
 	import YouTubeVideo from '#lib/components/YouTubeVideo.svelte';
 	import { ENTRY_TYPES } from '#lib/entries.ts';
 	import { metaDescription } from '#lib/seo.ts';
+	import { requestSuggestion } from '#lib/ai-suggestions.ts';
 	import { youTubeWatchUrl } from '#lib/youtube.ts';
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
@@ -139,7 +141,7 @@
 			</div>
 
 			{#if data.images.length > 0}
-				<ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 					{#each data.images as image, i (image.id)}
 						<li class="relative">
 							<img
@@ -165,6 +167,14 @@
 							>
 								Borrar
 							</button>
+							<AiSuggestion
+								label="Sugerir texto alternativo"
+								request={() => {
+									const form = new FormData();
+									form.set('imageId', image.id);
+									return requestSuggestion('?/sugerirTextoAlternativo', form);
+								}}
+							/>
 						</li>
 					{/each}
 				</ul>

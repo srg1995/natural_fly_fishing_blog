@@ -1,5 +1,7 @@
 <script lang="ts">
+	import AiSuggestion from '#lib/components/AiSuggestion.svelte';
 	import Seo from '#lib/components/Seo.svelte';
+	import { requestSuggestion } from '#lib/ai-suggestions.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -25,6 +27,8 @@
 	let submitting = $state(false);
 	let photoCount = $state(0);
 	let uploadProgress: { done: number; total: number } | null = $state(null);
+	let entryForm: HTMLFormElement | undefined = $state();
+	let excerptInput: HTMLInputElement | undefined = $state();
 
 	const inputClass = 'field';
 
@@ -210,6 +214,7 @@ El cuerpo de la entrada en **Markdown**.`;
 				action="?/crear"
 				enctype="multipart/form-data"
 				use:enhance={submitEntry}
+				bind:this={entryForm}
 				class="mt-6 space-y-6 card p-6"
 			>
 				{#if form?.created}
@@ -299,10 +304,33 @@ El cuerpo de la entrada en **Markdown**.`;
 						{@render fieldError('published_at')}
 					</label>
 
-					<label class="block sm:col-span-2">
-						<span class="field-label">Entradilla</span>
-						<input name="excerpt" value={values.excerpt ?? ''} class={inputClass} />
-					</label>
+					<div class="sm:col-span-2">
+						<label class="block">
+							<span class="field-label">Entradilla</span>
+							<input
+								name="excerpt"
+								bind:this={excerptInput}
+								value={values.excerpt ?? ''}
+								class={inputClass}
+							/>
+						</label>
+						<AiSuggestion
+							label="Sugerir extracto"
+							request={() => {
+								const data = new FormData();
+								const current = entryForm ? new FormData(entryForm) : null;
+								for (const name of ['title', 'type', 'body']) {
+									data.set(name, String(current?.get(name) ?? ''));
+								}
+								return requestSuggestion('?/sugerirExtracto', data);
+							}}
+							onaccept={(text) => {
+								if (!excerptInput) return;
+								excerptInput.value = text;
+								excerptInput.focus();
+							}}
+						/>
+					</div>
 
 					<label class="block sm:col-span-2">
 						<span class="field-label">Vídeo de YouTube</span>
