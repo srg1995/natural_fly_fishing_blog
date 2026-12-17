@@ -4,6 +4,7 @@ import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, imageFilePaths, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
+import { suggestAltTextAction } from '#lib/server/ai-actions.ts';
 import { signResponsiveImages } from '#lib/server/images.ts';
 import { parseYouTubeId } from '#lib/youtube.ts';
 
@@ -47,6 +48,9 @@ export const load = async ({ params, locals, url }) => {
 // /admin is guarded in hooks, but /entries/[slug] is not.
 export const actions = {
 	cambiarPublicacion: superadminOnly(changeEntryPublication),
+
+	// Writing assistant: proposes an alt text for a photo. Nothing is saved.
+	sugerirTextoAlternativo: superadminOnly(suggestAltTextAction),
 
 	// Sets, replaces or (with an empty field) removes the entry's YouTube video.
 	guardarVideo: superadminOnly(async ({ request, locals }) => {
