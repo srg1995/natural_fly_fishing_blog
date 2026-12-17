@@ -1,5 +1,6 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { marked } from 'marked';
+import type { Comment } from '#lib/comments.ts';
 import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
@@ -25,10 +26,23 @@ export const load = async ({ params, locals, url }) => {
 	}
 	if (!entry) error(404, 'Entrada no encontrada');
 
-	const urls = await signImagePaths(
-		locals.supabase,
-		entry.entry_images.map((image) => image.path)
-	);
+	// RLS returns approved comments, plus the reader's own pending ones (and everything to superadmins).
+	const [urls, commentsResult] = await Promise.all([
+		signImagePaths(
+			locals.supabase,
+			entry.entry_images.map((image) => image.path)
+		),
+		locals.supabase
+			.from('comments')
+			.select('id, entry_id, user_id, author_name, body, approved, created_at')
+			.eq('entry_id', entry.id)
+			.order('created_at')
+			.overrideTypes<Comment[], { merge: false }>()
+	]);
+	// Comments are secondary: if they fail (or the migration isn't applied yet) the entry still shows.
+	if (commentsResult.error) {
+		console.error('[comments]', commentsResult.error.code, commentsResult.error.message);
+	}
 	const images = entry.entry_images
 		.filter((image) => urls[image.path])
 		.map((image) => ({ ...image, url: urls[image.path] }));
@@ -38,6 +52,10 @@ export const load = async ({ params, locals, url }) => {
 		images,
 		nextImagePosition: Math.max(-1, ...entry.entry_images.map((image) => image.position)) + 1,
 		detail: entry[ENTRY_TYPES[entry.type].table] ?? null,
+		comments: commentsResult.data ?? [],
+		// Only published entries take comments (also enforced by RLS).
+		commentsOpen: entry.status === 'published',
+		userId: locals.user?.id ?? null,
 		// Only superadmins can write entries (RLS), so the Markdown is trusted author content.
 		html: entry.body ? await marked.parse(entry.body) : ''
 	};
