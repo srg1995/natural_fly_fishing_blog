@@ -4,8 +4,14 @@
 	// centre (--d) drives its scale, opacity and an inner parallax, so the motion follows the finger.
 	let {
 		images,
-		alt
-	}: { images: { id: string; url: string; src: string; srcset: string }[]; alt: string } = $props();
+		alt,
+		coverTransitionName
+	}: {
+		images: { id: string; url: string; src: string; srcset: string }[];
+		alt: string;
+		/** view-transition-name for the first photo, shared with the entry's card on the home page. */
+		coverTransitionName?: string;
+	} = $props();
 
 	// The column is at most max-w-3xl; on small screens each slide is ~76% of the width (12% padding).
 	const SIZES = '(min-width: 768px) 720px, 80vw';
@@ -66,6 +72,7 @@
 			height="1000"
 			{alt}
 			fetchpriority="high"
+			style:view-transition-name={coverTransitionName}
 			class="aspect-[3/2] w-full rounded-2xl object-cover"
 		/>
 	</a>
@@ -87,6 +94,7 @@
 					<li
 						bind:this={slides[i]}
 						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-stone-200"
+						style:view-transition-name={i === 0 ? coverTransitionName : undefined}
 						style:--d={d}
 						style:--a={Math.abs(d)}
 						aria-roledescription="foto"
