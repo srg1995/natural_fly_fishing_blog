@@ -9,6 +9,7 @@
 	import YouTubeVideo from '#lib/components/YouTubeVideo.svelte';
 	import { ENTRY_TYPES } from '#lib/entries.ts';
 	import { metaDescription } from '#lib/seo.ts';
+	import { coverTransitionName } from '#lib/view-transitions.ts';
 	import { youTubeWatchUrl } from '#lib/youtube.ts';
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
@@ -97,7 +98,11 @@
 
 	{#if data.images.length > 0}
 		<div class="mt-10">
-			<ImageCarousel images={data.images} alt={entry.title} />
+			<ImageCarousel
+				images={data.images}
+				alt={entry.title}
+				coverTransitionName={coverTransitionName(entry.id)}
+			/>
 		</div>
 	{/if}
 

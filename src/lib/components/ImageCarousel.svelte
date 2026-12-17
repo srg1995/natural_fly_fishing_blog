@@ -2,7 +2,16 @@
 	// A single photo is shown as is; several become a swipeable carousel (CSS scroll snap, no library).
 	// Neighbouring photos peek in from the sides (the track's 12% padding centres a full-width slide). While scrolling, each slide's distance from the
 	// centre (--d) drives its scale, opacity and an inner parallax, so the motion follows the finger.
-	let { images, alt }: { images: { id: string; url: string }[]; alt: string } = $props();
+	let {
+		images,
+		alt,
+		coverTransitionName
+	}: {
+		images: { id: string; url: string }[];
+		alt: string;
+		/** view-transition-name for the first photo, shared with the entry's card on the home page. */
+		coverTransitionName?: string;
+	} = $props();
 
 	let track: HTMLElement | undefined = $state();
 	let slides: HTMLElement[] = $state([]);
@@ -52,7 +61,12 @@
 
 {#if images.length === 1}
 	<a href={images[0].url} target="_blank" rel="noopener external" class="block">
-		<img src={images[0].url} {alt} class="max-h-[32rem] w-full rounded-2xl object-cover" />
+		<img
+			src={images[0].url}
+			{alt}
+			style:view-transition-name={coverTransitionName}
+			class="max-h-[32rem] w-full rounded-2xl object-cover"
+		/>
 	</a>
 {:else if images.length > 1}
 	<div role="region" aria-roledescription="carrusel" aria-label="Fotos de {alt}" class="group">
@@ -72,6 +86,7 @@
 					<li
 						bind:this={slides[i]}
 						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-stone-200"
+						style:view-transition-name={i === 0 ? coverTransitionName : undefined}
 						style:--d={d}
 						style:--a={Math.abs(d)}
 						aria-roledescription="foto"

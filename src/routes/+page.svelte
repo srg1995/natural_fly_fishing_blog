@@ -4,6 +4,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import { ENTRY_TYPES, ENTRY_TYPE_KEYS, ENTRY_VISIBILITIES } from '#lib/entries.ts';
 	import { TYPE_DESCRIPTIONS } from '#lib/seo.ts';
+	import { coverTransitionName } from '#lib/view-transitions.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -101,6 +102,7 @@
 									src={entry.coverUrl}
 									alt=""
 									loading={featured ? 'eager' : 'lazy'}
+									style:view-transition-name={coverTransitionName(entry.id)}
 									class="aspect-[16/10] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
 								/>
 							{:else}
