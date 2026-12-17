@@ -7,11 +7,12 @@ import {
 	type DetailField,
 	type DetailRow,
 	type DetailTable,
+	type Entry,
 	type EntryStatus,
 	type EntryType,
 	type EntryVisibility
 } from '#lib/entries.ts';
-import { parseYouTubeId } from '#lib/youtube.ts';
+import { parseYouTubeId, youTubeWatchUrl } from '#lib/youtube.ts';
 
 export type RawInput = Record<string, unknown>;
 export type FieldErrors = Record<string, string>;
@@ -87,8 +88,14 @@ function parseDetailField(field: DetailField, raw: unknown, errors: FieldErrors)
 	return value;
 }
 
+export interface ParseOptions {
+	/** Editing: the entry keeps this slug whatever the input says, so links don't break by accident. */
+	keepSlug?: string;
+}
+
 export function parseEntryInput(
-	raw: RawInput
+	raw: RawInput,
+	options: ParseOptions = {}
 ): { ok: true; value: ParsedEntry } | { ok: false; errors: FieldErrors } {
 	const errors: FieldErrors = {};
 
@@ -98,7 +105,7 @@ export function parseEntryInput(
 	const title = text(raw.title);
 	if (!title) errors.title = 'Obligatorio';
 
-	const slug = text(raw.slug) ?? (title ? slugify(title) : null);
+	const slug = options.keepSlug ?? text(raw.slug) ?? (title ? slugify(title) : null);
 	if (!slug || !SLUG_RE.test(slug)) {
 		errors.slug = 'Solo minúsculas, números y guiones (ej. mi-primera-salida)';
 	}
@@ -159,4 +166,44 @@ export function toFormValues(raw: RawInput): Record<string, string> {
 		else values[key] = String(value);
 	}
 	return values;
+}
+
+/** Form values (as toFormValues returns them) for an existing entry and its detail row, to prefill the edit form. */
+export function entryToFormValues(
+	entry: Pick<
+		Entry,
+		| 'type'
+		| 'slug'
+		| 'title'
+		| 'excerpt'
+		| 'body'
+		| 'youtube_id'
+		| 'status'
+		| 'visibility'
+		| 'published_at'
+	>,
+	detail: DetailRow | null | undefined
+): Record<string, string> {
+	const raw: RawInput = {
+		type: entry.type,
+		slug: entry.slug,
+		title: entry.title,
+		excerpt: entry.excerpt,
+		body: entry.body,
+		video: entry.youtube_id ? youTubeWatchUrl(entry.youtube_id) : null,
+		status: entry.status,
+		visibility: entry.visibility,
+		published_at: entry.published_at
+	};
+	for (const field of ENTRY_TYPES[entry.type].fields) raw[field.name] = detail?.[field.name];
+	return toFormValues(raw);
+}
+
+/**
+ * The form only edits the day of publication. If the day didn't change, the stored timestamp is kept
+ * so saving an edit doesn't move the entry to midnight (and down the home page).
+ */
+export function keepPublishedTime(next: string | null, current: string | null): string | null {
+	if (next && current && next.slice(0, 10) === current.slice(0, 10)) return current;
+	return next;
 }

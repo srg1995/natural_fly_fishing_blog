@@ -63,7 +63,15 @@
 		</a>
 
 		{#if data.isSuperadmin}
-			<PublicationControls {entry} />
+			<div class="flex flex-wrap items-center gap-2">
+				<PublicationControls {entry} />
+				<a
+					href={resolve('/admin/entradas/[id]/editar', { id: entry.id })}
+					class="btn btn-secondary btn-sm"
+				>
+					Editar
+				</a>
+			</div>
 		{/if}
 	</div>
 	{#if form?.message}
