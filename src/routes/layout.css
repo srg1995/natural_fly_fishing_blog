@@ -60,6 +60,17 @@
 	--color-accent-tint: color-mix(in oklab, var(--color-river-50) 50%, transparent);
 	--color-selection: var(--color-river-200);
 	--color-focus: var(--color-river-600);
+	--color-accent-hover: var(--color-river-400);
+	--color-selected: var(--color-stone-200);
+	--color-drop: color-mix(in oklab, var(--color-stone-900) 5%, transparent);
+
+	/* Decorative gradients: entry covers without a photo and the login background. */
+	--color-cover-start: var(--color-river-100);
+	--color-cover-middle: var(--color-river-50);
+	--color-cover-end: var(--color-moss-50);
+	--color-backdrop-start: var(--color-river-50);
+	--color-backdrop-end: var(--color-stone-100);
+	--color-backdrop-wave: var(--color-river-100);
 
 	--color-primary: var(--color-river-700);
 	--color-primary-hover: var(--color-river-800);
@@ -96,6 +107,16 @@
 		--color-accent-tint: color-mix(in oklab, var(--color-river-950) 35%, transparent);
 		--color-selection: var(--color-river-800);
 		--color-focus: var(--color-river-400);
+		--color-accent-hover: var(--color-river-600);
+		--color-selected: var(--color-stone-700);
+		--color-drop: color-mix(in oklab, var(--color-black) 30%, transparent);
+
+		--color-cover-start: var(--color-river-950);
+		--color-cover-middle: color-mix(in oklab, var(--color-river-950) 70%, transparent);
+		--color-cover-end: var(--color-stone-900);
+		--color-backdrop-start: var(--color-river-950);
+		--color-backdrop-end: var(--color-stone-900);
+		--color-backdrop-wave: var(--color-river-950);
 
 		--color-primary: var(--color-river-600);
 		--color-primary-hover: var(--color-river-700);
@@ -208,4 +229,26 @@
 	::view-transition-new(*) {
 		animation: none !important;
 	}
+}
+
+/* Markdown (Tailwind Typography) painted with the semantic colors, so it follows the theme without prose-invert. */
+@utility prose-theme {
+	--tw-prose-body: var(--color-ink-soft);
+	--tw-prose-headings: var(--color-ink);
+	--tw-prose-lead: var(--color-ink-muted);
+	--tw-prose-links: var(--color-ink);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-counters: var(--color-ink-faint);
+	--tw-prose-bullets: var(--color-line-strong);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-quotes: var(--color-ink);
+	--tw-prose-quote-borders: var(--color-line);
+	--tw-prose-captions: var(--color-ink-faint);
+	--tw-prose-kbd: var(--color-ink);
+	--tw-prose-kbd-shadows: var(--color-ink);
+	--tw-prose-code: var(--color-ink);
+	--tw-prose-pre-code: var(--color-stone-200);
+	--tw-prose-pre-bg: var(--color-stone-800);
+	--tw-prose-th-borders: var(--color-line-strong);
+	--tw-prose-td-borders: var(--color-line);
 }

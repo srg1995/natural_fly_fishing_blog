@@ -43,9 +43,7 @@
 			title={option.label}
 			class={[
 				'flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus',
-				choice === option.value
-					? 'bg-stone-200 text-ink dark:bg-stone-700'
-					: 'text-ink-faint hover:text-ink'
+				choice === option.value ? 'bg-selected text-ink' : 'text-ink-faint hover:text-ink'
 			]}
 		>
 			<input

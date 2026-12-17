@@ -64,7 +64,7 @@
 					'shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
 					data.type === filter.key
 						? 'border-river-700 bg-river-700 text-white shadow-sm'
-						: 'border-line-strong bg-surface text-ink-soft hover:border-river-400 hover:text-accent-strong dark:hover:border-river-600'
+						: 'border-line-strong bg-surface text-ink-soft hover:border-accent-hover hover:text-accent-strong'
 				]}
 			>
 				{filter.label}
@@ -105,7 +105,7 @@
 								/>
 							{:else}
 								<div
-									class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-river-100 via-river-50 to-moss-50 dark:from-river-950 dark:via-river-950/70 dark:to-stone-900"
+									class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-cover-start via-cover-middle to-cover-end"
 								>
 									<Logo class="size-24 opacity-90 transition duration-500 group-hover:scale-110" />
 								</div>

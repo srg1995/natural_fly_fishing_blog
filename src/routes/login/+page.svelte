@@ -13,14 +13,14 @@
 <Seo title="Entrar" noindex />
 
 <main
-	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-b from-river-50 via-canvas to-stone-100 px-4 py-12 dark:from-river-950 dark:to-stone-900"
+	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-b from-backdrop-start via-canvas to-backdrop-end px-4 py-12"
 >
 	<!-- Soft waves in the background, purely decorative. -->
 	<svg
 		viewBox="0 0 1440 320"
 		preserveAspectRatio="none"
 		aria-hidden="true"
-		class="pointer-events-none absolute inset-x-0 bottom-0 h-48 w-full text-river-100 dark:text-river-950"
+		class="pointer-events-none absolute inset-x-0 bottom-0 h-48 w-full text-backdrop-wave"
 	>
 		<path
 			fill="currentColor"
@@ -39,7 +39,7 @@
 
 		<form
 			method="POST"
-			class="mt-8 space-y-5 card p-6 shadow-lg shadow-stone-900/5 dark:shadow-black/30"
+			class="mt-8 space-y-5 card p-6 shadow-lg shadow-drop"
 			use:enhance={() => {
 				submitting = true;
 				return async ({ update }) => {

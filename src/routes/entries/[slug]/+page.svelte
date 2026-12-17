@@ -124,7 +124,7 @@
 
 	{#if data.html}
 		<div
-			class="prose prose-lg mt-10 max-w-none prose-stone dark:prose-invert prose-headings:font-display prose-headings:font-semibold prose-a:text-accent prose-a:decoration-accent-line prose-a:underline-offset-4 hover:prose-a:decoration-accent prose-blockquote:border-accent-line prose-img:rounded-xl"
+			class="prose prose-lg mt-10 max-w-none prose-theme prose-headings:font-display prose-headings:font-semibold prose-a:text-accent prose-a:decoration-accent-line prose-a:underline-offset-4 hover:prose-a:decoration-accent prose-blockquote:border-accent-line prose-img:rounded-xl"
 		>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown written by superadmins only (RLS) -->
 			{@html data.html}

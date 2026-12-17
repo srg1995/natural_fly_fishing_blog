@@ -178,7 +178,7 @@ El cuerpo de la entrada en **Markdown**.`;
 			</button>
 		</form>
 
-		<div class="prose prose-sm max-w-none prose-stone dark:prose-invert">
+		<div class="prose prose-sm max-w-none prose-theme">
 			<h2>Formato del archivo</h2>
 			<p>
 				Los campos van en un bloque <em>frontmatter</em> YAML al principio y el resto del archivo es
