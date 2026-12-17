@@ -148,8 +148,13 @@
 					{#each data.images as image, i (image.id)}
 						<li class="relative">
 							<img
-								src={image.url}
+								src={image.src}
+								srcset={image.srcset || undefined}
+								sizes="(min-width: 640px) 180px, 33vw"
+								width="400"
+								height="400"
 								alt=""
+								loading="lazy"
 								class="aspect-square w-full rounded-lg object-cover ring-1 ring-stone-900/5"
 							/>
 							{#if i === 0}
@@ -184,7 +189,9 @@
 			>
 				{#if photoToDelete}
 					<img
-						src={photoToDelete.url}
+						src={photoToDelete.src}
+						srcset={photoToDelete.srcset || undefined}
+						sizes="28rem"
 						alt=""
 						class="mb-4 aspect-[3/2] w-full rounded-lg object-cover"
 					/>
