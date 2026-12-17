@@ -43,6 +43,7 @@ Vite valida las variables de `src/env.ts` al arrancar, así que `test` y `build`
   | `chore/…`    | `chore: …`    | —               |
 
 - Cada PR ejecuta la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): tipos, lint, tests y build. Además, Vercel despliega una preview por su integración con Git (check _Vercel_). Producción se despliega sola al fusionar en `main`; no hay despliegue desde Actions. Después de abrirla, comprueba el resultado con `gh pr checks`. Si algo falla, arréglalo en la misma rama antes de darla por lista.
+- **Workflows:** las actions se fijan a un SHA completo con la versión en un comentario (`uses: actions/checkout@<sha> # v7.0.1`), `persist-credentials: false` en `checkout` y `permissions` mínimos. Dependabot las mantiene al día.
 - Descripción de la PR en español: **Qué cambia**, **Por qué**, **Migraciones SQL** a ejecutar (si las hay), **Cómo probarlo** y **Comprobaciones** (lo verificado y lo que no se ha podido verificar).
 
 ## SvelteKit 3: diferencias con la documentación antigua
