@@ -3,6 +3,7 @@ import {
 	ENTRY_STATUSES,
 	ENTRY_TYPES,
 	ENTRY_VISIBILITIES,
+	hasPlace,
 	isEntryType,
 	type DetailField,
 	type DetailRow,
@@ -12,6 +13,7 @@ import {
 	type EntryType,
 	type EntryVisibility
 } from '#lib/entries.ts';
+import { parseLocation } from '#lib/location.ts';
 import { parseTags, type Tag } from '#lib/tags.ts';
 import { parseYouTubeId, youTubeWatchUrl } from '#lib/youtube.ts';
 
@@ -137,6 +139,11 @@ export function parseEntryInput(
 		for (const field of ENTRY_TYPES[type].fields) {
 			detail[field.name] = parseDetailField(field, raw[field.name], errors);
 		}
+		if (hasPlace(type)) {
+			const location = parseLocation(raw);
+			Object.assign(errors, location.errors);
+			Object.assign(detail, location.value);
+		}
 	}
 
 	if (Object.keys(errors).length > 0 || !isEntryType(type)) return { ok: false, errors };
@@ -204,6 +211,9 @@ export function entryToFormValues(
 		tags
 	};
 	for (const field of ENTRY_TYPES[entry.type].fields) raw[field.name] = detail?.[field.name];
+	if (hasPlace(entry.type)) {
+		for (const name of ['latitude', 'longitude', 'location_approx']) raw[name] = detail?.[name];
+	}
 	return toFormValues(raw);
 }
 

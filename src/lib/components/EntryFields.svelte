@@ -4,10 +4,12 @@
 		ENTRY_VISIBILITIES,
 		ENTRY_TYPES,
 		ENTRY_TYPE_KEYS,
+		hasPlace,
 		isEntryType,
 		type DetailField,
 		type EntryType
 	} from '#lib/entries.ts';
+	import LocationPicker from './LocationPicker.svelte';
 
 	// The entry form's fields, shared by /admin/nueva and the edit page. The <form> and its buttons stay in each page.
 	let {
@@ -185,6 +187,9 @@
 		{#each ENTRY_TYPES[type].fields as field (field.name)}
 			{@render detailInput(field)}
 		{/each}
+		{#if hasPlace(type)}
+			<LocationPicker {values} {errors} />
+		{/if}
 	</div>
 </fieldset>
 

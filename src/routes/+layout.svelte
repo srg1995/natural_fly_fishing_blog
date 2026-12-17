@@ -41,6 +41,16 @@
 					<span class="hidden min-[380px]:inline">{SITE_NAME}</span>
 				</a>
 				<nav aria-label="Principal" class="flex items-center gap-1 text-sm">
+					<a
+						href={resolve('/estadisticas')}
+						aria-current={page.url.pathname === '/estadisticas' ? 'page' : undefined}
+						class={[
+							navLink,
+							page.url.pathname === '/estadisticas' && 'bg-stone-100 text-stone-900'
+						]}
+					>
+						Estadísticas
+					</a>
 					{#if !data.user}
 						<a href={resolve('/login')} class="btn btn-primary btn-sm">Entrar</a>
 					{:else}
