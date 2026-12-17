@@ -149,6 +149,10 @@
 			value={values.published_at?.slice(0, 10) ?? ''}
 			class={inputClass}
 		/>
+		<span class="mt-1 block text-sm text-stone-500">
+			Con una fecha futura y estado «Publicada», la entrada queda programada: nadie más la ve hasta
+			ese día.
+		</span>
 		{@render fieldError('published_at')}
 	</label>
 

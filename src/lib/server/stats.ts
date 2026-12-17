@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Entry, EntryType } from '#lib/entries.ts';
 import type { MapPoint } from '#lib/location.ts';
+import { liveFilter } from '#lib/scheduling.ts';
 
 interface Place {
 	location: string | null;
@@ -38,6 +39,8 @@ export async function listOutings(supabase: SupabaseClient, signedIn: boolean) {
 		.from('entries')
 		.select(COLUMNS)
 		.eq('status', 'published')
+		// Scheduled entries stay hidden until their date (RLS does it too, except for superadmins).
+		.or(liveFilter())
 		.in('type', PLACE_TYPES);
 	if (!signedIn) query = query.eq('visibility', 'public');
 	const { data, error } = await query.overrideTypes<StatsRow[], { merge: false }>();

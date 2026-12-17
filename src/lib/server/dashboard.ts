@@ -1,4 +1,5 @@
 import { ENTRY_TYPE_KEYS, type Entry, type EntryType, type UserRole } from '#lib/entries.ts';
+import { isScheduled } from '#lib/scheduling.ts';
 
 export type DashboardEntry = Pick<
 	Entry,
@@ -27,6 +28,8 @@ export interface EntryStats {
 	private: number;
 	createdLast30Days: number;
 	publishedLast30Days: number;
+	/** Published with a future date: hidden from readers until then (counted in `published` too). */
+	scheduled: number;
 	byType: Record<EntryType, number>;
 }
 
@@ -63,6 +66,7 @@ export function computeEntryStats(entries: DashboardEntry[], now = new Date()): 
 		private: 0,
 		createdLast30Days: 0,
 		publishedLast30Days: 0,
+		scheduled: 0,
 		byType
 	};
 
@@ -74,7 +78,8 @@ export function computeEntryStats(entries: DashboardEntry[], now = new Date()): 
 			stats.published += 1;
 			// Visibility only matters once an entry is published.
 			stats[entry.visibility] += 1;
-			if (isRecent(entry.published_at, now)) stats.publishedLast30Days += 1;
+			if (isScheduled(entry, now)) stats.scheduled += 1;
+			else if (isRecent(entry.published_at, now)) stats.publishedLast30Days += 1;
 		}
 		if (isRecent(entry.created_at, now)) stats.createdLast30Days += 1;
 	}
@@ -99,7 +104,11 @@ export function computeUserStats(rows: UserStatsRow[]): UserStats {
  * Latest thing that happened to each entry, newest first.
  * There is no audit log, so this is inferred from created_at / published_at / updated_at.
  */
-export function recentActivity(entries: DashboardEntry[], limit = 6): ActivityItem[] {
+export function recentActivity(
+	entries: DashboardEntry[],
+	limit = 6,
+	now = new Date()
+): ActivityItem[] {
 	// Saving a row a few seconds after inserting it (e.g. the detail table) shouldn't count as an edit.
 	const SAME_MOMENT_MS = 60 * 1000;
 	const time = (date: string) => new Date(date).getTime();
@@ -109,7 +118,12 @@ export function recentActivity(entries: DashboardEntry[], limit = 6): ActivityIt
 			const updated = time(entry.updated_at);
 			const published = entry.published_at ? time(entry.published_at) : null;
 
-			if (published !== null && updated - published <= SAME_MOMENT_MS) {
+			// A scheduled publication hasn't happened yet: it isn't activity.
+			if (
+				published !== null &&
+				published <= now.getTime() &&
+				updated - published <= SAME_MOMENT_MS
+			) {
 				return { entry, kind: 'published', at: entry.published_at! };
 			}
 			if (updated - time(entry.created_at) <= SAME_MOMENT_MS) {

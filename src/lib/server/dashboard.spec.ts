@@ -42,22 +42,30 @@ describe('computeEntryStats', () => {
 					type: 'campeonato',
 					created_at: '2026-01-01T10:00:00Z',
 					published_at: '2026-01-02T10:00:00Z'
+				}),
+				entry({
+					slug: 'd',
+					status: 'published',
+					visibility: 'public',
+					type: 'montaje_moscas',
+					published_at: '2026-12-24T00:00:00Z'
 				})
 			],
 			now
 		);
 
 		expect(stats).toMatchObject({
-			total: 3,
-			published: 2,
+			total: 4,
+			published: 3,
 			drafts: 1,
-			public: 1,
+			public: 2,
 			private: 1,
-			createdLast30Days: 2,
-			publishedLast30Days: 1
+			createdLast30Days: 3,
+			publishedLast30Days: 1,
+			scheduled: 1
 		});
 		expect(stats.byType).toEqual({
-			montaje_moscas: 0,
+			montaje_moscas: 1,
 			entrenamiento: 0,
 			campeonato: 2,
 			pesca_libre: 1
@@ -123,5 +131,23 @@ describe('recentActivity', () => {
 	it('respects the limit', () => {
 		const entries = Array.from({ length: 10 }, (_, i) => entry({ slug: `e${i}` }));
 		expect(recentActivity(entries, 3)).toHaveLength(3);
+	});
+});
+
+describe('recentActivity with scheduled entries', () => {
+	it('does not report a future publication as activity', () => {
+		const [item] = recentActivity(
+			[
+				entry({
+					status: 'published',
+					created_at: '2026-12-10T10:00:00Z',
+					updated_at: '2026-12-10T10:00:00Z',
+					published_at: '2026-12-24T00:00:00Z'
+				})
+			],
+			6,
+			now
+		);
+		expect(item.kind).toBe('created');
 	});
 });

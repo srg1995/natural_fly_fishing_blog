@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { EntryType } from '#lib/entries.ts';
 import type { Tag } from '#lib/tags.ts';
 import { CARD_COLUMNS, withCoverUrls, type CardRow } from './entry-cards.ts';
+import { liveFilter } from '#lib/scheduling.ts';
 
 /**
  * Makes `tags` the entry's exact set of tags: creates the ones that don't exist yet (by slug, keeping
@@ -88,7 +89,9 @@ export async function listRelatedEntries(
 			.select(`${CARD_COLUMNS}, entry_tags!inner(tag_id)`)
 			.in('entry_tags.tag_id', tagIds)
 			.neq('id', entry.id)
-			.eq('status', 'published');
+			.eq('status', 'published')
+			// Scheduled entries stay hidden until their date (RLS does it too, except for superadmins).
+			.or(liveFilter());
 		if (!signedIn) query = query.eq('visibility', 'public');
 		const { data, error } = await query
 			.order('published_at', { ascending: false })
@@ -111,6 +114,8 @@ export async function listRelatedEntries(
 			.select(CARD_COLUMNS)
 			.eq('type', entry.type)
 			.eq('status', 'published')
+			// Scheduled entries stay hidden until their date (RLS does it too, except for superadmins).
+			.or(liveFilter())
 			.not('id', 'in', `(${exclude.join(',')})`);
 		if (!signedIn) query = query.eq('visibility', 'public');
 		const { data, error } = await query
