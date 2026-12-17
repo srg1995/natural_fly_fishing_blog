@@ -12,7 +12,7 @@
 
 <Seo title="Entrar" noindex />
 
-<main
+<div
 	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-b from-river-50 via-stone-50 to-stone-100 px-4 py-12"
 >
 	<!-- Soft waves in the background, purely decorative. -->
@@ -85,4 +85,4 @@
 			<a href={resolve('/')} class="text-stone-500 hover:text-river-700">← Volver al blog</a>
 		</p>
 	</div>
-</main>
+</div>

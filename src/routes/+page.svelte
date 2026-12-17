@@ -31,7 +31,7 @@
 	<Seo />
 {/if}
 
-<main class="mx-auto max-w-5xl px-4 pt-10 pb-6 sm:px-6 sm:pt-16">
+<div class="mx-auto max-w-5xl px-4 pt-10 pb-6 sm:px-6 sm:pt-16">
 	<section class="max-w-2xl">
 		<p class="text-sm font-semibold tracking-wider text-river-700 uppercase">Natural Fly Fishing</p>
 		<!-- The h1 carries the search keywords: the blog's topic, or the filtered type. -->
@@ -162,4 +162,4 @@
 			{/each}
 		</ul>
 	{/if}
-</main>
+</div>

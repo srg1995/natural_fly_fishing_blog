@@ -2,8 +2,11 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import type { Snippet } from 'svelte';
 
-	// Modal confirmation for a destructive form action. Built on <dialog>: showModal() traps focus,
-	// Escape closes it and focus returns to the button that opened it. Cancel comes first, so it gets focus.
+	// Modal confirmation for a destructive form action. Built on <dialog>: showModal() makes the rest of the page
+	// inert, so Tab stays inside, and Escape closes it. Cancel comes first, so it gets focus.
+	// On close, focus goes back to whatever opened it, or to the page's content if that element is gone
+	// (e.g. the photo that was just deleted).
+	import { MAIN_CONTENT_ID, focusMainContent } from '#lib/focus.ts';
 	let {
 		open = $bindable(false),
 		title,
@@ -28,11 +31,29 @@
 	let dialog: HTMLDialogElement | undefined = $state();
 	let pending = $state(false);
 
+	let opener: HTMLElement | null = null;
+
 	$effect(() => {
 		if (!dialog) return;
-		if (open && !dialog.open) dialog.showModal();
-		else if (!open && dialog.open) dialog.close();
+		if (open && !dialog.open) {
+			opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			dialog.showModal();
+		} else if (!open && dialog.open) dialog.close();
 	});
+
+	function restoreFocus() {
+		open = false;
+		const target = opener;
+		opener = null;
+		// Wait a frame: after a submit the page re-renders and may remove the opener.
+		requestAnimationFrame(() => {
+			if (target?.isConnected && target !== document.body) target.focus();
+			else {
+				const main = document.getElementById(MAIN_CONTENT_ID);
+				if (main) focusMainContent(main);
+			}
+		});
+	}
 
 	const submit: SubmitFunction = () => {
 		pending = true;
@@ -52,7 +73,7 @@
 <dialog
 	bind:this={dialog}
 	aria-labelledby={titleId}
-	onclose={() => (open = false)}
+	onclose={restoreFocus}
 	oncancel={(event) => pending && event.preventDefault()}
 	onclick={onClick}
 	class="m-auto w-[calc(100%-2rem)] max-w-sm scale-95 rounded-2xl bg-white p-0 opacity-0 shadow-2xl ring-1 ring-black/5 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out backdrop:bg-stone-900/0 backdrop:backdrop-blur-none backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:bg-stone-900/40 open:backdrop:backdrop-blur-sm starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:bg-stone-900/0 starting:open:backdrop:backdrop-blur-none"

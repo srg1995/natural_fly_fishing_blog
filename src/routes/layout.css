@@ -45,8 +45,14 @@
 		@apply bg-river-200 text-river-950;
 	}
 
+	/* One focus ring for links, buttons, fields and anything else focusable from the keyboard. */
 	:focus-visible {
 		@apply outline-2 outline-offset-2 outline-river-600;
+	}
+
+	/* Headings and <main> only take focus from script (skip link, after navigating): no ring there. */
+	[tabindex='-1']:focus {
+		@apply outline-none;
 	}
 }
 
@@ -76,7 +82,7 @@
 }
 
 @utility field {
-	@apply mt-1 block w-full rounded-lg border-stone-300 bg-white text-sm shadow-xs transition duration-200 focus:border-river-500 focus:ring-river-500 motion-reduce:transition-none;
+	@apply mt-1 block w-full rounded-lg border-stone-300 bg-white text-sm shadow-xs transition duration-200 focus:border-river-600 focus:ring-1 focus:ring-river-600 motion-reduce:transition-none;
 }
 
 @utility field-label {

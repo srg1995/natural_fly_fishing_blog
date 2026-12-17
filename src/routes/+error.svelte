@@ -9,7 +9,7 @@
 <!-- Error pages never belong in search results. -->
 <Seo title={notFound ? 'Página no encontrada' : 'Error'} noindex />
 
-<main class="mx-auto max-w-xl px-4 py-20 text-center sm:py-28">
+<div class="mx-auto max-w-xl px-4 py-20 text-center sm:py-28">
 	<p class="text-sm font-semibold tracking-wider text-river-700 uppercase">Error {page.status}</p>
 	<h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
 		{notFound ? 'Página no encontrada' : 'Algo ha fallado'}
@@ -20,4 +20,4 @@
 			: (page.error?.message ?? 'Inténtalo de nuevo en unos minutos.')}
 	</p>
 	<a href={resolve('/')} class="btn mt-8 btn-primary">Volver al blog</a>
-</main>
+</div>
