@@ -44,6 +44,12 @@
 					<div class="flex flex-wrap items-center gap-3">
 						<PublicationBadges {entry} />
 						<PublicationControls {entry} />
+						<a
+							href={resolve('/admin/entradas/[id]/editar', { id: entry.id })}
+							class="btn btn-secondary btn-sm"
+						>
+							Editar
+						</a>
 					</div>
 					{#if form?.message && form.id === entry.id}
 						<p class="w-full notice notice-error" role="alert">{form.message}</p>
