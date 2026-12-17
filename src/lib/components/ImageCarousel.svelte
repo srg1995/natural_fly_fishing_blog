@@ -105,6 +105,8 @@
 								draggable="false"
 								class="aspect-[3/2] w-full object-cover"
 							/>
+							<!-- Photos after the first have no alt text, so the link needs a name of its own. -->
+							<span class="sr-only">(abrir la foto {i + 1} a tamaño completo)</span>
 						</a>
 					</li>
 				{/each}

@@ -56,6 +56,8 @@
 					autocomplete="email"
 					required
 					value={form?.email ?? ''}
+					aria-invalid={form?.message ? 'true' : undefined}
+					aria-describedby={form?.message ? 'login-error' : undefined}
 					class="field"
 				/>
 			</label>
@@ -67,12 +69,14 @@
 					name="password"
 					autocomplete="current-password"
 					required
+					aria-invalid={form?.message ? 'true' : undefined}
+					aria-describedby={form?.message ? 'login-error' : undefined}
 					class="field"
 				/>
 			</label>
 
 			{#if form?.message}
-				<p class="notice notice-error" role="alert">
+				<p id="login-error" class="notice notice-error" role="alert">
 					{form.message}
 				</p>
 			{/if}

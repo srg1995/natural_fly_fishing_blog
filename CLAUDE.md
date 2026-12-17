@@ -26,6 +26,8 @@ bun run db:restore   # carga el último respaldo en Supabase local (borra la loc
 
 Antes de dar algo por terminado: `check`, `lint` y los tests de servidor en verde.
 
+**Accesibilidad:** portada, entrada, login y admin tienen tests de navegador con axe-core (`*.svelte.spec.ts`, helper en [`src/lib/testing/axe.ts`](src/lib/testing/axe.ts)) que fallan con infracciones graves o críticas de WCAG 2.1 AA, contraste incluido. Si cambias una página o añades una, ejecuta `bunx vitest run --project client` (o añade su test). Los errores de formulario se enlazan con [`fieldErrorAttributes`](src/lib/form-errors.ts).
+
 Vite valida las variables de `src/env.ts` al arrancar, así que `test` y `build` fallan con `env_invalid` si no hay `.env`. En local existe. En CI se usan valores de ejemplo; los reales solo están en Vercel.
 
 ## Flujo de trabajo: una PR por petición
