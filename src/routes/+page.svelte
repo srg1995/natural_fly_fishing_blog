@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Logo from '#lib/components/Logo.svelte';
+	import EntryCard from '#lib/components/EntryCard.svelte';
 	import Seo from '#lib/components/Seo.svelte';
-	import { ENTRY_TYPES, ENTRY_TYPE_KEYS, ENTRY_VISIBILITIES } from '#lib/entries.ts';
+	import { ENTRY_TYPES, ENTRY_TYPE_KEYS } from '#lib/entries.ts';
 	import { preloadData } from '$app/navigation';
 	import { homeQuery } from '#lib/home.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/search.ts';
@@ -10,8 +10,6 @@
 	import type { PageData, PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-
-	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
 
 	// Filter links keep the current search, so ?tipo= and ?q= combine. They go back to page 1.
 	function homeHref(tipo: string | null, q: string | null, pagina?: number) {
@@ -180,68 +178,7 @@
 			{#each entries as entry, i (entry.id)}
 				{@const featured = i === 0 && data.page === 1}
 				<li class={[featured && 'sm:col-span-2']}>
-					<a
-						href={resolve('/entries/[slug]', { slug: entry.slug })}
-						class={['group block', featured && 'sm:grid sm:grid-cols-5 sm:items-center sm:gap-8']}
-					>
-						<div
-							class={[
-								'overflow-hidden rounded-2xl bg-stone-200 shadow-sm ring-1 ring-stone-900/5',
-								featured && 'sm:col-span-3'
-							]}
-						>
-							{#if entry.coverUrl}
-								<img
-									src={entry.coverUrl}
-									alt=""
-									loading={featured ? 'eager' : 'lazy'}
-									class="aspect-[16/10] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-								/>
-							{:else}
-								<div
-									class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-river-100 via-river-50 to-moss-50"
-								>
-									<Logo class="size-24 opacity-90 transition duration-500 group-hover:scale-110" />
-								</div>
-							{/if}
-						</div>
-						<div class={['mt-4', featured && 'sm:col-span-2 sm:mt-0']}>
-							<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-500">
-								<span
-									class="rounded-full bg-river-50 px-2.5 py-0.5 text-xs font-medium text-river-800"
-								>
-									{ENTRY_TYPES[entry.type].label}
-								</span>
-								<time datetime={entry.published_at ?? entry.created_at}>
-									{dateFormat.format(new Date(entry.published_at ?? entry.created_at))}
-								</time>
-								{#if entry.visibility === 'private'}
-									<span aria-hidden="true">·</span>
-									{ENTRY_VISIBILITIES.private}
-								{/if}
-							</p>
-							<h2
-								class={[
-									'mt-2 font-display font-semibold tracking-tight text-stone-900 transition-colors group-hover:text-river-800',
-									featured ? 'text-3xl sm:text-4xl' : 'text-2xl'
-								]}
-							>
-								{entry.title}
-							</h2>
-							{#if entry.excerpt}
-								<p class={['mt-2 text-pretty text-stone-600', !featured && 'line-clamp-3']}>
-									{entry.excerpt}
-								</p>
-							{/if}
-							<span
-								class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-river-700"
-								aria-hidden="true"
-							>
-								Leer
-								<span class="transition-transform group-hover:translate-x-0.5">→</span>
-							</span>
-						</div>
-					</a>
+					<EntryCard {entry} {featured} />
 				</li>
 			{/each}
 		</ul>

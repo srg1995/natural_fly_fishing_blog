@@ -27,6 +27,7 @@ status: draft                  # draft | published
 visibility: private            # private (con sesión) | public (cualquiera)
 published_at: 2026-05-12       # opcional
 video: https://youtu.be/…      # opcional, enlace de YouTube
+tags: [seca, trucha común]     # opcional, etiquetas
 fly_name: Pardón CDC
 fly_pattern: seca
 hook_size: 16

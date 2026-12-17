@@ -145,7 +145,7 @@ describe('editing an entry', () => {
 	};
 
 	it('prefills the form from the entry and its detail row', () => {
-		expect(entryToFormValues(stored, detail)).toEqual({
+		expect(entryToFormValues(stored, detail, ['Seca', 'Tajo'])).toEqual({
 			type: 'montaje_moscas',
 			slug: 'pardon-en-cdc',
 			title: 'Pardón en CDC',
@@ -156,7 +156,8 @@ describe('editing an entry', () => {
 			published_at: '2026-05-12T18:30:00+00:00',
 			fly_name: 'Pardón CDC',
 			hook_size: '16',
-			materials: 'hilo 8/0, CDC'
+			materials: 'hilo 8/0, CDC',
+			tags: 'Seca, Tajo'
 		});
 	});
 
@@ -165,6 +166,7 @@ describe('editing an entry', () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.value.entry).toEqual(stored);
+		expect(result.value.tags).toEqual([]);
 		expect(result.value.detail).toEqual({ ...detail, entry_id: undefined, hook_size: '16' });
 	});
 
@@ -182,5 +184,25 @@ describe('editing an entry', () => {
 		expect(keepPublishedTime('2026-05-13', stored.published_at)).toBe('2026-05-13');
 		expect(keepPublishedTime('2026-05-13', null)).toBe('2026-05-13');
 		expect(keepPublishedTime(null, stored.published_at)).toBeNull();
+	});
+});
+
+describe('tags in the entry input', () => {
+	it('parses tags from the form and from Markdown lists', () => {
+		const base = { type: 'montaje_moscas', title: 'x', fly_name: 'x' };
+		const fromForm = parseEntryInput({ ...base, tags: 'Seca, Tajo' });
+		expect(fromForm.ok && fromForm.value.tags.map((tag) => tag.slug)).toEqual(['seca', 'tajo']);
+		const fromMarkdown = parseEntryInput({ ...base, tags: ['Seca'] });
+		expect(fromMarkdown.ok && fromMarkdown.value.tags).toEqual([{ slug: 'seca', name: 'Seca' }]);
+	});
+
+	it('reports invalid tags as a field error', () => {
+		const result = parseEntryInput({
+			type: 'montaje_moscas',
+			title: 'x',
+			fly_name: 'x',
+			tags: 'x'.repeat(50)
+		});
+		expect(result.ok === false && result.errors.tags).toMatch(/caracteres/);
 	});
 });

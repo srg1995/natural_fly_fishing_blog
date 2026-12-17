@@ -5,17 +5,23 @@ import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
 import { signImagePaths } from '#lib/server/images.ts';
+import { listRelatedEntries } from '#lib/server/tags.ts';
 import { parseYouTubeId } from '#lib/youtube.ts';
 
 export const load = async ({ params, locals, url }) => {
 	const { data: entry, error: err } = await locals.supabase
 		.from('entries')
 		.select(
-			`${ENTRY_COLUMNS}, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_images(id, path, position)`
+			`${ENTRY_COLUMNS}, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_images(id, path, position), entry_tags(tags(id, slug, name))`
 		)
 		.eq('slug', params.slug)
 		.order('position', { referencedTable: 'entry_images' })
-		.maybeSingle<EntryWithDetails & { entry_images: EntryImage[] }>();
+		.maybeSingle<
+			EntryWithDetails & {
+				entry_images: EntryImage[];
+				entry_tags: { tags: { id: string; slug: string; name: string } | null }[];
+			}
+		>();
 
 	if (err) error(500, err.message);
 	// Private entries are invisible to anonymous visitors (RLS), so offer to sign in before a 404.
@@ -25,10 +31,23 @@ export const load = async ({ params, locals, url }) => {
 	}
 	if (!entry) error(404, 'Entrada no encontrada');
 
-	const urls = await signImagePaths(
-		locals.supabase,
-		entry.entry_images.map((image) => image.path)
-	);
+	const tags = entry.entry_tags
+		.map((link) => link.tags)
+		.filter((tag) => tag !== null)
+		.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+	const [urls, related] = await Promise.all([
+		signImagePaths(
+			locals.supabase,
+			entry.entry_images.map((image) => image.path)
+		),
+		listRelatedEntries(
+			locals.supabase,
+			entry,
+			tags.map((tag) => tag.id),
+			Boolean(locals.user)
+		)
+	]);
 	const images = entry.entry_images
 		.filter((image) => urls[image.path])
 		.map((image) => ({ ...image, url: urls[image.path] }));
@@ -38,6 +57,8 @@ export const load = async ({ params, locals, url }) => {
 		images,
 		nextImagePosition: Math.max(-1, ...entry.entry_images.map((image) => image.position)) + 1,
 		detail: entry[ENTRY_TYPES[entry.type].table] ?? null,
+		tags: tags.map(({ slug, name }) => ({ slug, name })),
+		related,
 		// Only superadmins can write entries (RLS), so the Markdown is trusted author content.
 		html: entry.body ? await marked.parse(entry.body) : ''
 	};
