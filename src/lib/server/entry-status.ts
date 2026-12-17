@@ -22,7 +22,7 @@ export async function changeEntryPublication({
 	const status = form.get('status');
 	const visibility = form.get('visibility');
 
-	// /admin is guarded in hooks, but this also runs from /entries/[slug], which anyone can reach.
+	// /admin is guarded in hooks, but this also runs from /entradas/[slug], which anyone can reach.
 	if (locals.role !== 'superadmin') {
 		return fail(403, { id, message: 'No tienes permiso para cambiarla' });
 	}

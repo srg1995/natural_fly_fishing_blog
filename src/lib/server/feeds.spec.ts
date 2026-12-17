@@ -28,7 +28,7 @@ describe('buildRss', () => {
 
 	it('lists each entry with an escaped title, link and date', () => {
 		expect(rss).toContain('<title>Ninfa &lt;de&gt; cobre &amp; &quot;CDC&quot;</title>');
-		expect(rss).toContain(`<link>${origin}/entries/ninfa-de-cobre</link>`);
+		expect(rss).toContain(`<link>${origin}/entradas/ninfa-de-cobre</link>`);
 		expect(rss).toContain('<pubDate>Fri, 01 May 2026 10:00:00 GMT</pubDate>');
 		expect(rss).toContain('<description>Una ninfa rápida de montar</description>');
 	});
@@ -42,7 +42,7 @@ describe('buildSitemap', () => {
 	const sitemap = buildSitemap(
 		origin,
 		['/', '/?tipo=campeonato&x=1'],
-		[{ path: '/entries/ninfa-de-cobre', updated_at: '2026-05-02T23:30:00Z' }]
+		[{ path: '/entradas/ninfa-de-cobre', updated_at: '2026-05-02T23:30:00Z' }]
 	);
 
 	it('lists the fixed pages with escaped URLs', () => {
@@ -51,7 +51,7 @@ describe('buildSitemap', () => {
 	});
 
 	it('lists each entry with its last change as YYYY-MM-DD', () => {
-		expect(sitemap).toContain(`<loc>${origin}/entries/ninfa-de-cobre</loc>`);
+		expect(sitemap).toContain(`<loc>${origin}/entradas/ninfa-de-cobre</loc>`);
 		expect(sitemap).toContain('<lastmod>2026-05-02</lastmod>');
 	});
 

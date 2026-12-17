@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		url.origin,
 		pages,
 		entries.map((entry) => ({
-			path: resolve('/entries/[slug]', { slug: entry.slug }),
+			path: resolve('/entradas/[slug]', { slug: entry.slug }),
 			updated_at: entry.updated_at
 		}))
 	);
