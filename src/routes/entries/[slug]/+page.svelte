@@ -16,6 +16,7 @@
 	let { data, form }: PageProps = $props();
 	let entry = $derived(data.entry);
 	let typeInfo = $derived(ENTRY_TYPES[entry.type]);
+	let isPublic = $derived(entry.visibility === 'public' && entry.status === 'published');
 
 	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
 	// Plain dates (YYYY-MM-DD) are formatted in UTC so they don't shift a day in negative offsets.
@@ -43,14 +44,21 @@
 	);
 </script>
 
-<!-- Only public, published entries belong in search results. -->
+<!-- Only public, published entries belong in search results (and have a share image). -->
 <Seo
 	title={entry.title}
 	description={metaDescription(entry.excerpt)}
 	type="article"
-	noindex={entry.visibility !== 'public' || entry.status !== 'published'}
+	noindex={!isPublic}
 	publishedTime={entry.published_at}
 	modifiedTime={entry.updated_at}
+	image={isPublic
+		? {
+				// ?v= changes when the entry is edited, so networks and the CDN fetch the new image.
+				src: `${resolve('/entries/[slug]/og.png', { slug: entry.slug })}?v=${Date.parse(entry.updated_at)}`,
+				alt: `${typeInfo.label}: ${entry.title}`
+			}
+		: undefined}
 />
 
 <article class="mx-auto max-w-3xl px-4 pt-8 pb-6 sm:px-6 sm:pt-12">
