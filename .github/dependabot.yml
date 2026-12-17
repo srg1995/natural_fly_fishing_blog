@@ -1,0 +1,39 @@
+# Weekly dependency updates. Grouped so each week brings at most a couple of PRs; majors come
+# on their own because they usually need code changes (SvelteKit, Vite, Supabase move fast).
+# Dependabot always names its branches dependabot/…; the PR titles follow the repo's convention.
+version: 2
+updates:
+  - package-ecosystem: bun # package.json + bun.lock
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: feature
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      dependencias:
+        update-types: [minor, patch]
+      dependencias-major:
+        update-types: [major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: feature
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      actions:
+        patterns: ['*']
