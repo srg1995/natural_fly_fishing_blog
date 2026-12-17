@@ -84,6 +84,7 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 - **En la app,** `/admin` está protegido en los hooks, y eso cubre páginas y acciones. Una acción fuera de `/admin` que escriba datos (por ejemplo en `/entries/[slug]`) **debe comprobar `locals.role === 'superadmin'` por sí misma**.
 - **Escrituras bloqueadas:** cuando RLS bloquea un `update` o `delete`, no da error: afecta a 0 filas. Añade `.select('id')` y comprueba que vuelve algo.
 - **Roles:** nadie puede cambiar su rol desde la app, porque `profiles` no tiene política de `update`.
+- **Cabeceras y CSP:** [`src/lib/security-headers.ts`](src/lib/security-headers.ts). SvelteKit añade la CSP (con nonce) desde `vite.config.ts` y los hooks el resto de cabeceras. Un recurso externo nuevo (CDN, fuente, iframe) hay que añadirlo a la CSP. Mientras `CSP_REPORT_ONLY` sea `true`, las infracciones solo se registran en los logs de Vercel (`[csp]`, vía `/csp-report`).
 
 ## Arquitectura
 
