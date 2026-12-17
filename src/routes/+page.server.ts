@@ -1,11 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { isEntryType, type Entry } from '#lib/entries.ts';
+import { imageAlt } from '#lib/image-text.ts';
 import { signImagePaths } from '#lib/server/images.ts';
 
 type ListedEntry = Pick<
 	Entry,
 	'id' | 'slug' | 'title' | 'type' | 'visibility' | 'excerpt' | 'published_at' | 'created_at'
-> & { entry_images: { path: string }[] };
+> & { entry_images: { path: string; alt: string | null }[] };
 
 export const load = async ({ locals, url }) => {
 	// ?tipo=<entry type>; anything unknown just shows everything.
@@ -17,7 +18,7 @@ export const load = async ({ locals, url }) => {
 	let query = locals.supabase
 		.from('entries')
 		.select(
-			'id, slug, title, type, visibility, excerpt, published_at, created_at, entry_images(path)'
+			'id, slug, title, type, visibility, excerpt, published_at, created_at, entry_images(path, alt)'
 		)
 		.eq('status', 'published');
 	if (type) query = query.eq('type', type);
@@ -43,7 +44,9 @@ export const load = async ({ locals, url }) => {
 		type,
 		entries: entries.map(({ entry_images, ...entry }) => ({
 			...entry,
-			coverUrl: entry_images[0] ? (urls[entry_images[0].path] ?? null) : null
+			coverUrl: entry_images[0] ? (urls[entry_images[0].path] ?? null) : null,
+			// The card already shows the title next to the photo, so without a description the cover stays decorative.
+			coverAlt: entry_images[0] ? imageAlt(entry_images[0], '') : ''
 		}))
 	};
 };

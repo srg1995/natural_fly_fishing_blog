@@ -99,7 +99,7 @@
 							{#if entry.coverUrl}
 								<img
 									src={entry.coverUrl}
-									alt=""
+									alt={entry.coverAlt}
 									loading={featured ? 'eager' : 'lazy'}
 									class="aspect-[16/10] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
 								/>

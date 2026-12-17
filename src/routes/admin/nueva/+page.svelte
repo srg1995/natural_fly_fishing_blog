@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PhotoDescriptions from '#lib/components/PhotoDescriptions.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto } from '$app/navigation';
@@ -12,7 +13,7 @@
 		type DetailField,
 		type EntryType
 	} from '#lib/entries.ts';
-	import { uploadEntryImages } from '#lib/images.ts';
+	import { uploadEntryImages, type PhotoUpload } from '#lib/images.ts';
 	import { getBrowserSupabase } from '#lib/supabase.ts';
 	import type { PageProps } from './$types';
 
@@ -23,7 +24,8 @@
 	let errors: Record<string, string> = $derived(form?.errors ?? {});
 	let type: EntryType = $derived(isEntryType(values.type) ? values.type : 'montaje_moscas');
 	let submitting = $state(false);
-	let photoCount = $state(0);
+	let photos: PhotoUpload[] = $state([]);
+	let photoCount = $derived(photos.length);
 	let uploadProgress: { done: number; total: number } | null = $state(null);
 
 	const inputClass = 'field';
@@ -57,9 +59,8 @@ El cuerpo de la entrada en **Markdown**.`;
 	// Photos aren't sent to the action: once the entry exists, they go from the browser straight to Storage.
 	const submitEntry: SubmitFunction = ({ formData }) => {
 		submitting = true;
-		const photos = formData
-			.getAll('images')
-			.filter((file): file is File => file instanceof File && file.size > 0);
+		// The files come from state, with the alt text typed for each one.
+		const selected = photos.filter((photo) => photo.file.size > 0);
 		formData.delete('images');
 
 		return async ({ result, update }) => {
@@ -71,11 +72,11 @@ El cuerpo de la entrada en **Markdown**.`;
 			}
 
 			const { id, slug } = created as { id: string; slug: string };
-			if (photos.length > 0) {
+			if (selected.length > 0) {
 				const { error } = await uploadEntryImages(
 					getBrowserSupabase(),
 					id,
-					photos,
+					selected,
 					0,
 					(done, total) => (uploadProgress = { done, total })
 				);
@@ -344,7 +345,8 @@ El cuerpo de la entrada en **Markdown**.`;
 						name="images"
 						accept="image/*"
 						multiple
-						onchange={(e) => (photoCount = e.currentTarget.files?.length ?? 0)}
+						onchange={(e) =>
+							(photos = Array.from(e.currentTarget.files ?? [], (file) => ({ file, alt: '' })))}
 						class="file-field"
 					/>
 					<span class="mt-1 block text-sm text-stone-500">
@@ -353,6 +355,7 @@ El cuerpo de la entrada en **Markdown**.`;
 							: 'Opcional. La primera será la portada; luego puedes añadir más desde la entrada.'}
 					</span>
 				</label>
+				<PhotoDescriptions bind:photos />
 
 				<div class="flex justify-end">
 					<button type="submit" disabled={submitting} class="btn btn-primary">

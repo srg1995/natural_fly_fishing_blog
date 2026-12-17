@@ -1,6 +1,7 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { marked } from 'marked';
 import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
+import { parseImageTexts } from '#lib/image-text.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
@@ -11,7 +12,7 @@ export const load = async ({ params, locals, url }) => {
 	const { data: entry, error: err } = await locals.supabase
 		.from('entries')
 		.select(
-			'*, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_images(id, path, position)'
+			'*, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_images(id, path, position, alt, caption)'
 		)
 		.eq('slug', params.slug)
 		.order('position', { referencedTable: 'entry_images' })
@@ -68,6 +69,27 @@ export const actions = {
 		if (!data?.length) return fail(404, { videoError: 'No se pudo guardar el vídeo', video });
 
 		return { message: null };
+	}),
+
+	// Alt text and caption of one photo. Empty fields clear them.
+	guardarFoto: superadminOnly(async ({ request, locals }) => {
+		const form = await request.formData();
+		const imageId = String(form.get('imageId') ?? '');
+		const texts = parseImageTexts(form.get('alt'), form.get('caption'));
+		if (!texts.ok) return fail(400, { photoId: imageId, photoError: texts.error });
+
+		const { data, error: updateError } = await locals.supabase
+			.from('entry_images')
+			.update({ alt: texts.alt, caption: texts.caption })
+			.eq('id', imageId)
+			.select('id');
+		if (updateError) return fail(500, { photoId: imageId, photoError: updateError.message });
+		// RLS blocks without an error: it just updates no rows.
+		if (!data?.length) {
+			return fail(404, { photoId: imageId, photoError: 'No se pudo guardar la descripción' });
+		}
+
+		return { photoId: imageId, photoSaved: true };
 	}),
 
 	borrarFoto: superadminOnly(async ({ request, locals }) => {

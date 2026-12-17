@@ -1,23 +1,24 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { uploadEntryImages } from '#lib/images.ts';
+	import PhotoDescriptions from '#lib/components/PhotoDescriptions.svelte';
+	import { uploadEntryImages, type PhotoUpload } from '#lib/images.ts';
 	import { getBrowserSupabase } from '#lib/supabase.ts';
 
 	let { entryId, nextPosition }: { entryId: string; nextPosition: number } = $props();
 
 	let input: HTMLInputElement | undefined = $state();
-	let files: File[] = $state([]);
+	let photos: PhotoUpload[] = $state([]);
 	let progress: { done: number; total: number } | null = $state(null);
 	let errorMessage: string | null = $state(null);
 
 	async function upload() {
-		if (files.length === 0) return;
+		if (photos.length === 0) return;
 		errorMessage = null;
 
 		const { error } = await uploadEntryImages(
 			getBrowserSupabase(),
 			entryId,
-			files,
+			photos,
 			nextPosition,
 			(done, total) => (progress = { done, total })
 		);
@@ -28,7 +29,7 @@
 			return;
 		}
 
-		files = [];
+		photos = [];
 		if (input) input.value = '';
 		await invalidateAll();
 	}
@@ -43,10 +44,13 @@
 			accept="image/*"
 			multiple
 			disabled={progress !== null}
-			onchange={(e) => (files = Array.from(e.currentTarget.files ?? []))}
+			onchange={(e) =>
+				(photos = Array.from(e.currentTarget.files ?? [], (file) => ({ file, alt: '' })))}
 			class="file-field"
 		/>
 	</label>
+
+	<PhotoDescriptions bind:photos />
 
 	{#if errorMessage}
 		<p class="mt-3 notice notice-error" role="alert">
@@ -57,13 +61,13 @@
 	<button
 		type="button"
 		onclick={upload}
-		disabled={files.length === 0 || progress !== null}
+		disabled={photos.length === 0 || progress !== null}
 		class="btn mt-3 btn-primary"
 	>
 		{#if progress}
 			Subiendo {Math.min(progress.done + 1, progress.total)} de {progress.total}…
 		{:else}
-			Subir {files.length || ''} {files.length === 1 ? 'foto' : 'fotos'}
+			Subir {photos.length || ''} {photos.length === 1 ? 'foto' : 'fotos'}
 		{/if}
 	</button>
 </div>
