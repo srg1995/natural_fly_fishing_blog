@@ -8,6 +8,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import YouTubeVideo from '#lib/components/YouTubeVideo.svelte';
 	import { ENTRY_TYPES } from '#lib/entries.ts';
+	import { IMAGE_ALT_MAX, IMAGE_CAPTION_MAX } from '#lib/image-text.ts';
 	import { metaDescription } from '#lib/seo.ts';
 	import { youTubeWatchUrl } from '#lib/youtube.ts';
 	import type { PageProps } from './$types';
@@ -139,37 +140,88 @@
 			</div>
 
 			{#if data.images.length > 0}
-				<ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+				<ul class="grid gap-4 sm:grid-cols-2">
 					{#each data.images as image, i (image.id)}
-						<li class="relative">
-							<img
-								src={image.src}
-								srcset={image.srcset || undefined}
-								sizes="(min-width: 640px) 180px, 33vw"
-								width="400"
-								height="400"
-								alt=""
-								loading="lazy"
-								class="aspect-square w-full rounded-lg object-cover ring-1 ring-stone-900/5"
-							/>
-							{#if i === 0}
-								<span
-									class="absolute top-1.5 left-1.5 rounded-md bg-river-800/90 px-1.5 py-0.5 text-xs font-medium text-white"
-								>
-									Portada
+						<li class="space-y-2">
+							<div class="relative">
+								<img
+									src={image.src}
+									srcset={image.srcset || undefined}
+									sizes="(min-width: 640px) 340px, 100vw"
+									width="600"
+									height="400"
+									alt=""
+									loading="lazy"
+									class="aspect-[3/2] w-full rounded-lg object-cover ring-1 ring-stone-900/5"
+								/>
+								<span class="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
+									{#if i === 0}
+										<span
+											class="rounded-md bg-river-800/90 px-1.5 py-0.5 text-xs font-medium text-white"
+										>
+											Portada
+										</span>
+									{/if}
+									{#if !image.alt}
+										<span
+											class="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900"
+										>
+											Sin texto alternativo
+										</span>
+									{/if}
 								</span>
-							{/if}
-							<button
-								type="button"
-								onclick={() => {
-									photoToDelete = image;
-									deleteDialogOpen = true;
-								}}
-								aria-label="Borrar foto"
-								class="absolute top-1.5 right-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 shadow-sm transition hover:bg-white"
+								<button
+									type="button"
+									onclick={() => {
+										photoToDelete = image;
+										deleteDialogOpen = true;
+									}}
+									aria-label="Borrar foto {i + 1}"
+									class="absolute top-1.5 right-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 shadow-sm transition hover:bg-white"
+								>
+									Borrar
+								</button>
+							</div>
+
+							<form
+								method="POST"
+								action="?/guardarFoto"
+								use:enhance={() =>
+									({ update }) =>
+										update({ reset: false })}
+								class="space-y-2"
 							>
-								Borrar
-							</button>
+								<input type="hidden" name="imageId" value={image.id} />
+								<label class="block">
+									<span class="field-label">Texto alternativo de la foto {i + 1}</span>
+									<textarea
+										name="alt"
+										rows="2"
+										maxlength={IMAGE_ALT_MAX}
+										value={image.alt ?? ''}
+										placeholder="Qué se ve en la foto"
+										class="field"></textarea>
+								</label>
+								<label class="block">
+									<span class="field-label">Pie de foto (opcional)</span>
+									<input
+										name="caption"
+										type="text"
+										maxlength={IMAGE_CAPTION_MAX}
+										value={image.caption ?? ''}
+										class="field"
+									/>
+								</label>
+								{#if form?.photoId === image.id && form?.photoError}
+									<p class="text-sm text-red-700" role="alert">{form.photoError}</p>
+								{/if}
+								<div class="flex items-center gap-3">
+									<button type="submit" class="btn btn-secondary">Guardar descripción</button>
+									{#if form?.photoId === image.id && form?.photoSaved}
+										<span class="text-sm text-stone-600" role="status">Guardada</span>
+									{/if}
+								</div>
+							</form>
 						</li>
 					{/each}
 				</ul>
