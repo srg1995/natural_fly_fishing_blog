@@ -5,8 +5,18 @@
 	// Each photo uses its own alt text; without one, the first falls back to `alt` (the entry title) and the rest are decorative.
 	import { imageAlt } from '#lib/image-text.ts';
 
-	type CarouselImage = { id: string; url: string; alt?: string | null; caption?: string | null };
+	type CarouselImage = {
+		id: string;
+		url: string;
+		src: string;
+		srcset: string;
+		alt?: string | null;
+		caption?: string | null;
+	};
 	let { images, alt }: { images: CarouselImage[]; alt: string } = $props();
+
+	// The column is at most max-w-3xl; on small screens each slide is ~76% of the width (12% padding).
+	const SIZES = '(min-width: 768px) 720px, 80vw';
 
 	let track: HTMLElement | undefined = $state();
 	let slides: HTMLElement[] = $state([]);
@@ -60,9 +70,14 @@
 	<figure>
 		<a href={images[0].url} target="_blank" rel="noopener external" class="block">
 			<img
-				src={images[0].url}
+				src={images[0].src}
+				srcset={images[0].srcset || undefined}
+				sizes="(min-width: 768px) 720px, 100vw"
+				width="1500"
+				height="1000"
 				alt={imageAlt(images[0], alt)}
-				class="max-h-[32rem] w-full rounded-2xl object-cover"
+				fetchpriority="high"
+				class="aspect-[3/2] w-full rounded-2xl object-cover"
 			/>
 		</a>
 		{#if images[0].caption}
@@ -100,9 +115,14 @@
 							class="block overflow-hidden"
 						>
 							<img
-								src={image.url}
+								src={image.src}
+								srcset={image.srcset || undefined}
+								sizes={SIZES}
+								width="1500"
+								height="1000"
 								alt={imageAlt(image, i === 0 ? alt : '')}
 								loading={i === 0 ? 'eager' : 'lazy'}
+								fetchpriority={i === 0 ? 'high' : undefined}
 								draggable="false"
 								class="aspect-[3/2] w-full object-cover"
 							/>

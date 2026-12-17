@@ -96,11 +96,21 @@
 								featured && 'sm:col-span-3'
 							]}
 						>
-							{#if entry.coverUrl}
+							{#if entry.cover}
+								<!-- Fixed aspect ratio and intrinsic size: the layout doesn't jump when it loads.
+								     sizes matches the grid: the featured photo spans 3/5 of the row, the rest half. -->
 								<img
-									src={entry.coverUrl}
+									src={entry.cover.src}
+									srcset={entry.cover.srcset || undefined}
+									sizes={featured
+										? '(min-width: 1024px) 580px, (min-width: 640px) 58vw, 100vw'
+										: '(min-width: 1024px) 470px, (min-width: 640px) 50vw, 100vw'}
+									width="1600"
+									height="1000"
 									alt={entry.coverAlt}
 									loading={featured ? 'eager' : 'lazy'}
+									fetchpriority={featured ? 'high' : undefined}
+									decoding={featured ? undefined : 'async'}
 									class="aspect-[16/10] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
 								/>
 							{:else}

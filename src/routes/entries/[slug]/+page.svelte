@@ -145,8 +145,13 @@
 						<li class="space-y-2">
 							<div class="relative">
 								<img
-									src={image.url}
+									src={image.src}
+									srcset={image.srcset || undefined}
+									sizes="(min-width: 640px) 340px, 100vw"
+									width="600"
+									height="400"
 									alt=""
+									loading="lazy"
 									class="aspect-[3/2] w-full rounded-lg object-cover ring-1 ring-stone-900/5"
 								/>
 								<span class="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
@@ -231,7 +236,9 @@
 			>
 				{#if photoToDelete}
 					<img
-						src={photoToDelete.url}
+						src={photoToDelete.src}
+						srcset={photoToDelete.srcset || undefined}
+						sizes="28rem"
 						alt=""
 						class="mb-4 aspect-[3/2] w-full rounded-lg object-cover"
 					/>
