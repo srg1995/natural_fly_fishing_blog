@@ -76,6 +76,9 @@
 					{form.message}
 				</p>
 			{/if}
+			<p class="text-right text-sm">
+				<a href={resolve('/login/recuperar')} class="link">¿Has olvidado tu contraseña?</a>
+			</p>
 
 			<button type="submit" disabled={submitting} class="btn w-full btn-primary py-2.5">
 				{submitting ? 'Entrando…' : 'Entrar'}
