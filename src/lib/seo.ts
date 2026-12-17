@@ -46,6 +46,8 @@ export interface ArticleInfo {
 	url: string;
 	publishedTime: string | null;
 	modifiedTime: string | null;
+	/** Absolute URL of a public image of the entry (its share image). */
+	image?: string | null;
 }
 
 /**
@@ -73,7 +75,70 @@ export function structuredData(url: string, article?: ArticleInfo): Record<strin
 		inLanguage: 'es-ES',
 		...(article.publishedTime && { datePublished: article.publishedTime }),
 		...(article.modifiedTime && { dateModified: article.modifiedTime }),
+		...(article.image && { image: article.image }),
 		isPartOf: { '@type': 'Blog', name: SITE_NAME, url: new URL('/', url).href }
+	};
+}
+
+export interface Breadcrumb {
+	name: string;
+	/** Absolute URL. */
+	url: string;
+}
+
+/** Breadcrumb trail (Inicio › Tipo › Entrada) as a schema.org BreadcrumbList. */
+export function breadcrumbData(items: Breadcrumb[]): Record<string, unknown> {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: items.map((item, i) => ({
+			'@type': 'ListItem',
+			position: i + 1,
+			name: item.name,
+			item: item.url
+		}))
+	};
+}
+
+export interface HowToInfo {
+	/** What is being tied, e.g. the fly's name. */
+	name: string;
+	description: string;
+	url: string;
+	image?: string | null;
+	/** Materials, one per item. */
+	supplies: string[];
+	/** Steps in order, as plain text. */
+	steps: string[];
+}
+
+/**
+ * A fly-tying entry as a schema.org HowTo: its materials are the supplies and the first numbered
+ * list of the text, if any, the steps. Returns null when there is nothing to describe.
+ */
+export function howToData(howTo: HowToInfo): Record<string, unknown> | null {
+	const supplies = howTo.supplies.map((s) => s.trim()).filter(Boolean);
+	const steps = howTo.steps.map((s) => s.trim()).filter(Boolean);
+	if (supplies.length === 0 && steps.length === 0) return null;
+
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'HowTo',
+		name: howTo.name,
+		description: howTo.description,
+		url: howTo.url,
+		inLanguage: 'es-ES',
+		...(howTo.image && { image: howTo.image }),
+		...(supplies.length > 0 && {
+			supply: supplies.map((name) => ({ '@type': 'HowToSupply', name }))
+		}),
+		...(steps.length > 0 && {
+			step: steps.map((text, i) => ({
+				'@type': 'HowToStep',
+				position: i + 1,
+				text
+			}))
+		})
 	};
 }
 

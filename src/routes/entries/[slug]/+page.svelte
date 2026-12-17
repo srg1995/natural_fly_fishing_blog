@@ -18,6 +18,24 @@
 	let typeInfo = $derived(ENTRY_TYPES[entry.type]);
 	let isPublic = $derived(entry.visibility === 'public' && entry.status === 'published');
 
+	let breadcrumbs = $derived([
+		{ name: 'Inicio', url: resolve('/') },
+		{ name: typeInfo.label, url: resolve(`/?tipo=${entry.type}`) },
+		{ name: entry.title, url: resolve('/entries/[slug]', { slug: entry.slug }) }
+	]);
+
+	// Fly-tying entries are also described as a HowTo: materials and the numbered steps.
+	let howTo = $derived.by(() => {
+		if (entry.type !== 'montaje_moscas') return undefined;
+		const materials = data.detail?.materials;
+		const flyName = data.detail?.fly_name;
+		return {
+			name: typeof flyName === 'string' && flyName ? flyName : entry.title,
+			supplies: Array.isArray(materials) ? materials.map(String) : [],
+			steps: data.howToSteps
+		};
+	});
+
 	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
 	// Plain dates (YYYY-MM-DD) are formatted in UTC so they don't shift a day in negative offsets.
 	const dayFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
@@ -59,16 +77,31 @@
 				alt: `${typeInfo.label}: ${entry.title}`
 			}
 		: undefined}
+	{breadcrumbs}
+	{howTo}
 />
 
 <article class="mx-auto max-w-3xl px-4 pt-8 pb-6 sm:px-6 sm:pt-12">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<a
-			href={resolve('/')}
-			class="group inline-flex items-center gap-1 text-sm font-medium text-stone-500 transition-colors hover:text-river-700"
-		>
-			<span class="transition-transform group-hover:-translate-x-0.5">←</span> Volver al blog
-		</a>
+		<!-- Same trail as the BreadcrumbList data in <Seo>. -->
+		<nav aria-label="Migas de pan" class="min-w-0 text-sm">
+			<ol class="flex items-center gap-1.5 text-stone-500">
+				{#each breadcrumbs as crumb, i (crumb.url)}
+					{#if i > 0}
+						<li aria-hidden="true" class="text-stone-300">›</li>
+					{/if}
+					{#if i < breadcrumbs.length - 1}
+						<li class="shrink-0">
+							<a href={crumb.url} class="font-medium transition-colors hover:text-river-700"
+								>{crumb.name}</a
+							>
+						</li>
+					{:else}
+						<li aria-current="page" class="truncate text-stone-700">{crumb.name}</li>
+					{/if}
+				{/each}
+			</ol>
+		</nav>
 
 		{#if data.isSuperadmin}
 			<PublicationControls {entry} />
