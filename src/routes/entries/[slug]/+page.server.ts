@@ -1,7 +1,7 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
-import { marked } from 'marked';
 import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
+import { renderEntryMarkdown } from '#lib/server/markdown.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
 import { signImagePaths } from '#lib/server/images.ts';
@@ -38,8 +38,8 @@ export const load = async ({ params, locals, url }) => {
 		images,
 		nextImagePosition: Math.max(-1, ...entry.entry_images.map((image) => image.position)) + 1,
 		detail: entry[ENTRY_TYPES[entry.type].table] ?? null,
-		// Only superadmins can write entries (RLS), so the Markdown is trusted author content.
-		html: entry.body ? await marked.parse(entry.body) : ''
+		// Sanitized even though only superadmins write entries: see renderEntryMarkdown.
+		html: await renderEntryMarkdown(entry.body)
 	};
 };
 
