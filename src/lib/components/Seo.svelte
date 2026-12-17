@@ -4,8 +4,11 @@
 		SITE_DESCRIPTION,
 		SITE_NAME,
 		SITE_TITLE,
+		breadcrumbData,
+		howToData,
 		jsonLdScript,
-		structuredData
+		structuredData,
+		type Breadcrumb
 	} from '#lib/seo.ts';
 
 	interface Props {
@@ -21,6 +24,10 @@
 		canonicalPath?: string;
 		/** Page-specific share image (path or URL, 1200×630); without it the square site badge is used. */
 		image?: { src: string; alt: string };
+		/** Trail from the home page to this page (paths or URLs), for BreadcrumbList data. */
+		breadcrumbs?: Breadcrumb[];
+		/** Fly-tying entries: what is tied, its materials and steps, for HowTo data. */
+		howTo?: { name: string; supplies: string[]; steps: string[] };
 	}
 
 	let {
@@ -31,7 +38,9 @@
 		publishedTime = null,
 		modifiedTime = null,
 		canonicalPath,
-		image
+		image,
+		breadcrumbs = [],
+		howTo
 	}: Props = $props();
 
 	// Own 1200×630 image → large card. The site's square badge fits the small `summary` card better.
@@ -55,18 +64,29 @@
 	let fullTitle = $derived(title ? `${title} · ${SITE_NAME}` : SITE_TITLE);
 	// By default query strings (redirects, unknown params) don't make different pages.
 	let canonical = $derived(new URL(canonicalPath ?? page.url.pathname, page.url.origin).href);
+	let absolute = (path: string) => new URL(path, page.url.origin).href;
+	// Only a page's own image is public and stable; the site badge says nothing about an entry.
+	let articleImage = $derived(image ? share.url : null);
 	let jsonLd = $derived(
-		jsonLdScript(
+		[
 			type === 'article'
 				? structuredData(canonical, {
 						title: title ?? SITE_TITLE,
 						description,
 						url: canonical,
 						publishedTime,
-						modifiedTime
+						modifiedTime,
+						image: articleImage
 					})
-				: structuredData(canonical)
-		)
+				: structuredData(canonical),
+			breadcrumbs.length > 0
+				? breadcrumbData(breadcrumbs.map((b) => ({ name: b.name, url: absolute(b.url) })))
+				: null,
+			howTo ? howToData({ ...howTo, description, url: canonical, image: articleImage }) : null
+		]
+			.filter((data) => data !== null)
+			.map(jsonLdScript)
+			.join('')
 	);
 </script>
 

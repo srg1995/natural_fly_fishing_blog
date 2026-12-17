@@ -4,6 +4,7 @@ import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
 import { IMAGES_BUCKET, type EntryImage } from '#lib/images.ts';
 import { changeEntryPublication } from '#lib/server/entry-status.ts';
 import { superadminOnly } from '#lib/server/access.ts';
+import { howToSteps } from '#lib/server/howto-steps.ts';
 import { signImagePaths } from '#lib/server/images.ts';
 import { parseYouTubeId } from '#lib/youtube.ts';
 
@@ -39,7 +40,9 @@ export const load = async ({ params, locals, url }) => {
 		nextImagePosition: Math.max(-1, ...entry.entry_images.map((image) => image.position)) + 1,
 		detail: entry[ENTRY_TYPES[entry.type].table] ?? null,
 		// Only superadmins can write entries (RLS), so the Markdown is trusted author content.
-		html: entry.body ? await marked.parse(entry.body) : ''
+		html: entry.body ? await marked.parse(entry.body) : '',
+		// Tying steps for the HowTo structured data (only used on fly-tying entries).
+		howToSteps: entry.type === 'montaje_moscas' ? howToSteps(entry.body) : []
 	};
 };
 
