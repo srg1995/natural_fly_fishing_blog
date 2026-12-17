@@ -54,9 +54,12 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
+		"@fontsource/lora": "^5.3.1",
+		"@resvg/resvg-js": "^2.6.2",
 		"@supabase/ssr": "^0.12.7",
 		"@supabase/supabase-js": "^2.118.0",
 		"marked": "^18.1.1",
+		"satori": "^0.66.1",
 		"yaml": "^2.9.1"
 	}
 }

@@ -19,6 +19,8 @@
 		modifiedTime?: string | null;
 		/** Canonical path with its query, for pages where the query makes a distinct page. */
 		canonicalPath?: string;
+		/** Page-specific share image (path or URL, 1200×630); without it the square site badge is used. */
+		image?: { src: string; alt: string };
 	}
 
 	let {
@@ -28,11 +30,28 @@
 		noindex = false,
 		publishedTime = null,
 		modifiedTime = null,
-		canonicalPath
+		canonicalPath,
+		image
 	}: Props = $props();
 
-	// Square badge, so the small `summary` card fits it better than `summary_large_image`.
-	let shareImage = $derived(new URL('/og-image.jpg', page.url.origin).href);
+	// Own 1200×630 image → large card. The site's square badge fits the small `summary` card better.
+	let share = $derived(
+		image
+			? {
+					url: new URL(image.src, page.url.origin).href,
+					width: 1200,
+					height: 630,
+					alt: image.alt,
+					card: 'summary_large_image'
+				}
+			: {
+					url: new URL('/og-image.jpg', page.url.origin).href,
+					width: 600,
+					height: 600,
+					alt: `Logo de ${SITE_NAME}: una trucha saltando en el río`,
+					card: 'summary'
+				}
+	);
 	let fullTitle = $derived(title ? `${title} · ${SITE_NAME}` : SITE_TITLE);
 	// By default query strings (redirects, unknown params) don't make different pages.
 	let canonical = $derived(new URL(canonicalPath ?? page.url.pathname, page.url.origin).href);
@@ -66,17 +85,17 @@
 	<meta property="og:title" content={title ?? SITE_TITLE} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={canonical} />
-	<meta property="og:image" content={shareImage} />
-	<meta property="og:image:width" content="600" />
-	<meta property="og:image:height" content="600" />
-	<meta property="og:image:alt" content="Logo de {SITE_NAME}: una trucha saltando en el río" />
+	<meta property="og:image" content={share.url} />
+	<meta property="og:image:width" content={String(share.width)} />
+	<meta property="og:image:height" content={String(share.height)} />
+	<meta property="og:image:alt" content={share.alt} />
 	{#if type === 'article' && publishedTime}
 		<meta property="article:published_time" content={publishedTime} />
 	{/if}
 	{#if type === 'article' && modifiedTime}
 		<meta property="article:modified_time" content={modifiedTime} />
 	{/if}
-	<meta name="twitter:card" content="summary" />
+	<meta name="twitter:card" content={share.card} />
 	<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
 	{#if !noindex}
 		<!-- Built from escaped JSON (see jsonLdScript), safe to inject. -->
