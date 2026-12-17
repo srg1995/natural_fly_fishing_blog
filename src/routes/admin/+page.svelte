@@ -25,7 +25,7 @@
 
 <Seo title="Panel · Admin" noindex />
 
-<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
 	<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
 		Panel de administración
 	</h1>
@@ -157,4 +157,4 @@
 			</ul>
 		{/if}
 	</section>
-</main>
+</div>
