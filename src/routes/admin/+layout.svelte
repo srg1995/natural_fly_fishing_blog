@@ -12,7 +12,7 @@
 	];
 </script>
 
-<nav aria-label="Administración" class="border-b border-stone-200 bg-white">
+<nav aria-label="Administración" class="border-b border-line bg-surface">
 	<ul class="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 py-2 text-sm sm:px-6">
 		{#each links as link (link.href)}
 			{@const current = page.url.pathname === link.href}
@@ -23,8 +23,8 @@
 					class={[
 						'block rounded-lg px-3 py-1.5 font-medium whitespace-nowrap transition-colors',
 						current
-							? 'bg-river-50 text-river-800'
-							: 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+							? 'bg-accent-soft text-accent-strong'
+							: 'text-ink-muted hover:bg-muted hover:text-ink'
 					]}
 				>
 					{link.label}
