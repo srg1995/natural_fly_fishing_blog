@@ -13,7 +13,7 @@
 <Seo title="Entrar" noindex />
 
 <main
-	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-b from-river-50 via-stone-50 to-stone-100 px-4 py-12 dark:from-river-950 dark:via-stone-950 dark:to-stone-900"
+	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-b from-river-50 via-canvas to-stone-100 px-4 py-12 dark:from-river-950 dark:to-stone-900"
 >
 	<!-- Soft waves in the background, purely decorative. -->
 	<svg
@@ -31,15 +31,11 @@
 	<div class="relative w-full max-w-sm">
 		<a href={resolve('/')} class="mx-auto flex w-fit flex-col items-center gap-3 rounded-lg">
 			<Logo class="size-28 drop-shadow-sm" />
-			<h1
-				class="font-display text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50"
-			>
+			<h1 class="font-display text-3xl font-semibold tracking-tight text-ink">
 				{SITE_NAME}
 			</h1>
 		</a>
-		<p class="mt-2 text-center text-sm text-stone-500 dark:text-stone-400">
-			Accede para leer el blog
-		</p>
+		<p class="mt-2 text-center text-sm text-ink-faint">Accede para leer el blog</p>
 
 		<form
 			method="POST"
@@ -86,11 +82,7 @@
 			</button>
 		</form>
 		<p class="mt-6 text-center text-sm">
-			<a
-				href={resolve('/')}
-				class="text-stone-500 hover:text-river-700 dark:text-stone-400 dark:hover:text-river-300"
-				>← Volver al blog</a
-			>
+			<a href={resolve('/')} class="text-ink-faint hover:text-accent">← Volver al blog</a>
 		</p>
 	</div>
 </main>

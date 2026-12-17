@@ -5,7 +5,7 @@
 </script>
 
 <div
-	class="aspect-video w-full overflow-hidden rounded-2xl bg-stone-900 shadow-sm ring-1 ring-stone-900/5 dark:ring-white/10"
+	class="aspect-video w-full overflow-hidden rounded-2xl bg-stone-900 shadow-sm ring-1 ring-edge"
 >
 	<iframe
 		src={youTubeEmbedUrl(id)}

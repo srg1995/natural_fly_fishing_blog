@@ -36,18 +36,16 @@
 	};
 </script>
 
-<fieldset
-	class="flex items-center gap-0.5 rounded-full border border-stone-200 bg-white/70 p-0.5 dark:border-stone-800 dark:bg-stone-900/70"
->
+<fieldset class="flex items-center gap-0.5 rounded-full border border-line bg-surface/70 p-0.5">
 	<legend class="sr-only">Tema</legend>
 	{#each THEME_CHOICES as option (option.value)}
 		<label
 			title={option.label}
 			class={[
-				'flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-river-600 dark:has-[:focus-visible]:outline-river-400',
+				'flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus',
 				choice === option.value
-					? 'bg-stone-200 text-stone-900 dark:bg-stone-700 dark:text-stone-50'
-					: 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-50'
+					? 'bg-stone-200 text-ink dark:bg-stone-700'
+					: 'text-ink-faint hover:text-ink'
 			]}
 		>
 			<input

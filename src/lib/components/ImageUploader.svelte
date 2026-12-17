@@ -34,9 +34,7 @@
 	}
 </script>
 
-<div
-	class="rounded-xl border border-dashed border-river-300 bg-river-50/40 p-4 dark:border-river-700 dark:bg-river-950/30"
->
+<div class="rounded-xl border border-dashed border-accent-line bg-accent-tint p-4">
 	<label class="block">
 		<span class="field-label">Añadir fotos</span>
 		<input
