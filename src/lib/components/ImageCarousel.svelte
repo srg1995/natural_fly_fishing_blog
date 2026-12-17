@@ -2,7 +2,13 @@
 	// A single photo is shown as is; several become a swipeable carousel (CSS scroll snap, no library).
 	// Neighbouring photos peek in from the sides (the track's 12% padding centres a full-width slide). While scrolling, each slide's distance from the
 	// centre (--d) drives its scale, opacity and an inner parallax, so the motion follows the finger.
-	let { images, alt }: { images: { id: string; url: string }[]; alt: string } = $props();
+	let {
+		images,
+		alt
+	}: { images: { id: string; url: string; src: string; srcset: string }[]; alt: string } = $props();
+
+	// The column is at most max-w-3xl; on small screens each slide is ~76% of the width (12% padding).
+	const SIZES = '(min-width: 768px) 720px, 80vw';
 
 	let track: HTMLElement | undefined = $state();
 	let slides: HTMLElement[] = $state([]);
@@ -52,7 +58,16 @@
 
 {#if images.length === 1}
 	<a href={images[0].url} target="_blank" rel="noopener external" class="block">
-		<img src={images[0].url} {alt} class="max-h-[32rem] w-full rounded-2xl object-cover" />
+		<img
+			src={images[0].src}
+			srcset={images[0].srcset || undefined}
+			sizes="(min-width: 768px) 720px, 100vw"
+			width="1500"
+			height="1000"
+			{alt}
+			fetchpriority="high"
+			class="aspect-[3/2] w-full rounded-2xl object-cover"
+		/>
 	</a>
 {:else if images.length > 1}
 	<div role="region" aria-roledescription="carrusel" aria-label="Fotos de {alt}" class="group">
@@ -79,9 +94,14 @@
 					>
 						<a href={image.url} target="_blank" rel="noopener external" tabindex="-1" class="block">
 							<img
-								src={image.url}
+								src={image.src}
+								srcset={image.srcset || undefined}
+								sizes={SIZES}
+								width="1500"
+								height="1000"
 								alt={i === 0 ? alt : ''}
 								loading={i === 0 ? 'eager' : 'lazy'}
+								fetchpriority={i === 0 ? 'high' : undefined}
 								draggable="false"
 								class="aspect-[3/2] w-full object-cover"
 							/>
