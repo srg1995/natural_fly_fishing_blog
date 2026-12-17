@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import EntryCard from '#lib/components/EntryCard.svelte';
 	import ImageCarousel from '#lib/components/ImageCarousel.svelte';
 	import ImageUploader from '#lib/components/ImageUploader.svelte';
 	import PublicationBadges from '#lib/components/PublicationBadges.svelte';
@@ -137,6 +138,34 @@
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown written by superadmins only (RLS) -->
 			{@html data.html}
 		</div>
+	{/if}
+
+	{#if data.tags.length > 0}
+		<ul class="mt-10 flex flex-wrap gap-2" aria-label="Etiquetas">
+			{#each data.tags as tag (tag.slug)}
+				<li>
+					<a
+						href={resolve('/etiquetas/[tag]', { tag: tag.slug })}
+						class="inline-block rounded-full border border-stone-300 bg-white px-3 py-1 text-sm text-stone-700 transition-colors hover:border-river-400 hover:text-river-800"
+					>
+						#{tag.name}
+					</a>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
+	{#if data.related.length > 0}
+		<section class="mt-16 border-t border-stone-200 pt-10" aria-labelledby="relacionadas">
+			<h2 id="relacionadas" class="font-display text-2xl font-semibold text-stone-900">
+				Te puede interesar
+			</h2>
+			<ul class="mt-6 grid gap-8 sm:grid-cols-3">
+				{#each data.related as related (related.id)}
+					<li><EntryCard entry={related} heading="h3" /></li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 
 	{#if data.isSuperadmin}

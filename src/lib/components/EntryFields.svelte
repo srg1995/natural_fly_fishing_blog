@@ -156,6 +156,17 @@
 	</label>
 
 	<label class="block sm:col-span-2">
+		<span class="field-label">Etiquetas</span>
+		<input
+			name="tags"
+			value={values.tags ?? ''}
+			placeholder="ninfa a la checa, Tajo, trucha común (separadas por comas)"
+			class={inputClass}
+		/>
+		{@render fieldError('tags')}
+	</label>
+
+	<label class="block sm:col-span-2">
 		<span class="field-label">Vídeo de YouTube</span>
 		<input
 			name="video"

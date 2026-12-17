@@ -1,13 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { isEntryType, type Entry } from '#lib/entries.ts';
+import { isEntryType } from '#lib/entries.ts';
 import { pageRange, parsePage } from '#lib/home.ts';
-import { signImagePaths } from '#lib/server/images.ts';
+import { CARD_COLUMNS, withCoverUrls, type CardRow } from '#lib/server/entry-cards.ts';
 import { normalizeQuery, toSearchTerms } from '#lib/search.ts';
-
-type ListedEntry = Pick<
-	Entry,
-	'id' | 'slug' | 'title' | 'type' | 'visibility' | 'excerpt' | 'published_at' | 'created_at'
-> & { entry_images: { path: string }[] };
 
 export const load = async ({ locals, url }) => {
 	// ?tipo=<entry type>; anything unknown just shows everything.
@@ -24,7 +19,7 @@ export const load = async ({ locals, url }) => {
 	let query = locals.supabase
 		.from('entries')
 		.select(
-			'id, slug, title, type, visibility, excerpt, published_at, created_at, entry_images(path)',
+			CARD_COLUMNS,
 			// The total (after RLS and filters) tells whether there is a next page.
 			{ count: 'exact' }
 		)
@@ -48,17 +43,12 @@ export const load = async ({ locals, url }) => {
 		.order('position', { referencedTable: 'entry_images' })
 		.limit(1, { referencedTable: 'entry_images' })
 		.range(from, to)
-		.overrideTypes<ListedEntry[], { merge: false }>();
+		.overrideTypes<CardRow[], { merge: false }>();
 
 	// Past the last page PostgREST answers 416 (PGRST103): that page doesn't exist.
 	if (err?.code === 'PGRST103') error(404, 'Esta página no existe');
 	if (err) error(500, err.message);
 	if (page > 1 && entries.length === 0) error(404, 'Esta página no existe');
-
-	const urls = await signImagePaths(
-		locals.supabase,
-		entries.flatMap((entry) => entry.entry_images.map((image) => image.path))
-	);
 
 	return {
 		type,
@@ -66,9 +56,6 @@ export const load = async ({ locals, url }) => {
 		page,
 		total: count ?? entries.length,
 		hasMore: count !== null && to + 1 < count,
-		entries: entries.map(({ entry_images, ...entry }) => ({
-			...entry,
-			coverUrl: entry_images[0] ? (urls[entry_images[0].path] ?? null) : null
-		}))
+		entries: await withCoverUrls(locals.supabase, entries)
 	};
 };

@@ -8,6 +8,7 @@ import {
 	parseEntryInput,
 	toFormValues
 } from '#lib/server/entry-input.ts';
+import { saveEntryTags } from '#lib/server/tags.ts';
 
 // /admin is guarded in hooks (superadmin only), which covers this page's load and actions. RLS checks it again.
 
@@ -24,17 +25,21 @@ export const load = async ({ params, locals }) => {
 	const { data: entry, error: err } = await locals.supabase
 		.from('entries')
 		.select(
-			`${ENTRY_COLUMNS}, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*)`
+			`${ENTRY_COLUMNS}, fly_tyings(*), training_sessions(*), championships(*), free_fishing_days(*), entry_tags(tags(name))`
 		)
 		.eq('id', id)
-		.maybeSingle<EntryWithDetails>();
+		.maybeSingle<EntryWithDetails & { entry_tags: { tags: { name: string } | null }[] }>();
 
 	if (err) error(500, err.message);
 	if (!entry) error(404, 'Entrada no encontrada');
 
 	return {
 		entry: { id: entry.id, slug: entry.slug, title: entry.title },
-		values: entryToFormValues(entry, entry[ENTRY_TYPES[entry.type].table])
+		values: entryToFormValues(
+			entry,
+			entry[ENTRY_TYPES[entry.type].table],
+			entry.entry_tags.flatMap((link) => (link.tags ? [link.tags.name] : []))
+		)
 	};
 };
 
@@ -59,7 +64,7 @@ export const actions = {
 		});
 		if (!parsed.ok) return fail(400, { values, errors: parsed.errors });
 
-		const { entry, detailTable, detail } = parsed.value;
+		const { entry, detailTable, detail, tags } = parsed.value;
 		entry.published_at = keepPublishedTime(entry.published_at, current.published_at);
 
 		const { data: updated, error: updateError } = await locals.supabase
@@ -90,6 +95,14 @@ export const actions = {
 		}
 		if (!savedDetail?.length) {
 			return fail(403, { values, message: 'No tienes permiso para editar los detalles' });
+		}
+
+		const tagsError = await saveEntryTags(locals.supabase, id, tags);
+		if (tagsError) {
+			return fail(500, {
+				values,
+				message: `Se ha guardado la entrada, pero no las etiquetas: ${tagsError}`
+			});
 		}
 
 		redirect(303, resolve('/entries/[slug]', { slug: updated[0].slug as string }));

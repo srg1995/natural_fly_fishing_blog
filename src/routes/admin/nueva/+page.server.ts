@@ -1,6 +1,7 @@
 import { fail, type Actions } from '@sveltejs/kit';
 import { parseEntryInput, toFormValues } from '#lib/server/entry-input.ts';
 import { parseMarkdownEntry } from '#lib/server/markdown-import.ts';
+import { saveEntryTags } from '#lib/server/tags.ts';
 
 const MAX_FILE_BYTES = 1024 * 1024;
 
@@ -39,7 +40,7 @@ export const actions = {
 			return fail(400, { mode: 'formulario' as const, values, errors: parsed.errors });
 		}
 
-		const { entry, detailTable, detail } = parsed.value;
+		const { entry, detailTable, detail, tags } = parsed.value;
 
 		const { data: created, error: entryError } = await locals.supabase
 			.from('entries')
@@ -62,10 +63,12 @@ export const actions = {
 			.from(detailTable)
 			.insert({ entry_id: created.id, ...detail });
 
-		if (detailError) {
-			// No transaction across two PostgREST calls: undo the entry so it isn't left without details.
+		// No transaction across PostgREST calls: if details or tags fail, undo the entry (cascades to both).
+		const failure =
+			detailError?.message ?? (await saveEntryTags(locals.supabase, created.id, tags));
+		if (failure) {
 			await locals.supabase.from('entries').delete().eq('id', created.id);
-			return fail(500, { mode: 'formulario' as const, values, message: detailError.message });
+			return fail(500, { mode: 'formulario' as const, values, message: failure });
 		}
 
 		// No redirect: the page uploads the photos for this entry from the browser, then navigates to it.

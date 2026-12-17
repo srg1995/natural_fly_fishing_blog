@@ -12,6 +12,7 @@ import {
 	type EntryType,
 	type EntryVisibility
 } from '#lib/entries.ts';
+import { parseTags, type Tag } from '#lib/tags.ts';
 import { parseYouTubeId, youTubeWatchUrl } from '#lib/youtube.ts';
 
 export type RawInput = Record<string, unknown>;
@@ -31,6 +32,7 @@ export interface ParsedEntry {
 	};
 	detailTable: DetailTable;
 	detail: DetailRow;
+	tags: Tag[];
 }
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -127,6 +129,9 @@ export function parseEntryInput(
 	const youtubeId = video ? parseYouTubeId(video) : null;
 	if (video && !youtubeId) errors.video = 'No es un enlace de YouTube válido';
 
+	const { tags, error: tagsError } = parseTags(raw.tags);
+	if (tagsError) errors.tags = tagsError;
+
 	const detail: DetailRow = {};
 	if (isEntryType(type)) {
 		for (const field of ENTRY_TYPES[type].fields) {
@@ -151,7 +156,8 @@ export function parseEntryInput(
 				published_at: publishedAt
 			},
 			detailTable: ENTRY_TYPES[type].table,
-			detail
+			detail,
+			tags
 		}
 	};
 }
@@ -182,7 +188,8 @@ export function entryToFormValues(
 		| 'visibility'
 		| 'published_at'
 	>,
-	detail: DetailRow | null | undefined
+	detail: DetailRow | null | undefined,
+	tags: string[] = []
 ): Record<string, string> {
 	const raw: RawInput = {
 		type: entry.type,
@@ -193,7 +200,8 @@ export function entryToFormValues(
 		video: entry.youtube_id ? youTubeWatchUrl(entry.youtube_id) : null,
 		status: entry.status,
 		visibility: entry.visibility,
-		published_at: entry.published_at
+		published_at: entry.published_at,
+		tags
 	};
 	for (const field of ENTRY_TYPES[entry.type].fields) raw[field.name] = detail?.[field.name];
 	return toFormValues(raw);
