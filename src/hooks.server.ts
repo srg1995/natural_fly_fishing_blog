@@ -9,6 +9,17 @@ import {
 	safeRedirectTarget
 } from '#lib/server/access.ts';
 import { legacyEntryRedirect } from '#lib/server/redirects.ts';
+import { SECURITY_HEADERS } from '#lib/security-headers.ts';
+
+// Pages, endpoints and error pages all go through here. The CSP itself is added by SvelteKit
+// (csp option in vite.config.ts), with a nonce per page.
+const securityHeaders: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+		if (!response.headers.has(name)) response.headers.set(name, value);
+	}
+	return response;
+};
 
 // Old /entries/<slug> URLs, before any Supabase work: they only ever redirect.
 const legacyRedirects: Handle = async ({ event, resolve }) => {
@@ -94,4 +105,4 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle = sequence(legacyRedirects, supabase, authGuard);
+export const handle = sequence(securityHeaders, legacyRedirects, supabase, authGuard);
