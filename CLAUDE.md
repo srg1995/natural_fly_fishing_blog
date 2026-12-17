@@ -42,7 +42,7 @@ Vite valida las variables de `src/env.ts` al arrancar, así que `test` y `build`
   | `refactor/…` | `refactor: …` | —               |
   | `chore/…`    | `chore: …`    | —               |
 
-- Cada PR ejecuta la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): tipos, lint, tests y build. Además, Vercel despliega una preview por su integración con Git (check _Vercel_). Producción se despliega sola al fusionar en `main`; no hay despliegue desde Actions. Después de abrirla, comprueba el resultado con `gh pr checks`. Si algo falla, arréglalo en la misma rama antes de darla por lista.
+- Cada PR ejecuta la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): tipos, lint, tests y build. Además, Vercel despliega una preview por su integración con Git (check _Vercel_). Producción se despliega sola al fusionar en `main`; no hay despliegue desde Actions. Cuando la preview está lista, [`lighthouse.yml`](.github/workflows/lighthouse.yml) la mide con Lighthouse (móvil) y comenta las puntuaciones en la PR, con aviso por debajo de 90. Después de abrirla, comprueba el resultado con `gh pr checks`. Si algo falla, arréglalo en la misma rama antes de darla por lista.
 - Descripción de la PR en español: **Qué cambia**, **Por qué**, **Migraciones SQL** a ejecutar (si las hay), **Cómo probarlo** y **Comprobaciones** (lo verificado y lo que no se ha podido verificar).
 
 ## SvelteKit 3: diferencias con la documentación antigua

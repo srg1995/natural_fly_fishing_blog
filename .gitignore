@@ -28,3 +28,6 @@ vite.config.ts.timestamp-*
 
 # Supabase backups (production data: never commit)
 /backups
+
+# Lighthouse CI
+.lighthouseci
