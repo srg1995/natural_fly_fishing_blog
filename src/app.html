@@ -13,8 +13,9 @@
 		<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
 		<!-- Applies the saved theme before the first paint, so dark mode never flashes light.
-		     Same logic as applyTheme() in src/lib/theme.ts: keep both in sync. -->
-		<script>
+		     Same logic as applyTheme() in src/lib/theme.ts: keep both in sync. The nonce lets it run
+		     under a Content-Security-Policy without 'unsafe-inline'. -->
+		<script nonce="%sveltekit.nonce%">
 			(function () {
 				var choice = 'system';
 				try {
