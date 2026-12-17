@@ -37,6 +37,8 @@ export const ENTRY_TYPES = {
 	entrenamiento: {
 		label: 'Entrenamiento',
 		table: 'training_sessions',
+		// Has a place: optional map point (latitude, longitude, location_approx), see #lib/location.ts
+		place: true,
 		fields: [
 			{ name: 'session_date', label: 'Fecha', kind: 'date', required: true },
 			{ name: 'location', label: 'Lugar', kind: 'text' },
@@ -52,6 +54,8 @@ export const ENTRY_TYPES = {
 	campeonato: {
 		label: 'Campeonato',
 		table: 'championships',
+		// Has a place: optional map point (latitude, longitude, location_approx), see #lib/location.ts
+		place: true,
 		fields: [
 			{ name: 'competition_name', label: 'Competición', kind: 'text', required: true },
 			{ name: 'event_date', label: 'Fecha', kind: 'date', required: true },
@@ -64,6 +68,8 @@ export const ENTRY_TYPES = {
 	pesca_libre: {
 		label: 'Pesca libre',
 		table: 'free_fishing_days',
+		// Has a place: optional map point (latitude, longitude, location_approx), see #lib/location.ts
+		place: true,
 		fields: [
 			{ name: 'fishing_date', label: 'Fecha', kind: 'date', required: true },
 			{ name: 'location', label: 'Lugar', kind: 'text' },
@@ -76,7 +82,7 @@ export const ENTRY_TYPES = {
 	}
 } as const satisfies Record<
 	string,
-	{ label: string; table: string; fields: readonly DetailField[] }
+	{ label: string; table: string; place?: boolean; fields: readonly DetailField[] }
 >;
 
 export type EntryType = keyof typeof ENTRY_TYPES;
@@ -119,7 +125,11 @@ export interface Entry {
 export const ENTRY_COLUMNS =
 	'id, type, slug, title, excerpt, body, youtube_id, status, visibility, published_at, created_at, updated_at';
 
-export type DetailRow = Record<string, string | number | string[] | null>;
+export type DetailRow = Record<string, string | number | boolean | string[] | null>;
 
 // Detail tables are 1:1 with entries, so PostgREST embeds them as an object (or null).
 export type EntryWithDetails = Entry & { [T in DetailTable]?: DetailRow | null };
+
+export function hasPlace(type: EntryType) {
+	return 'place' in ENTRY_TYPES[type] && ENTRY_TYPES[type].place;
+}
