@@ -8,6 +8,17 @@ import {
 	routeAccess,
 	safeRedirectTarget
 } from '#lib/server/access.ts';
+import { SECURITY_HEADERS } from '#lib/security-headers.ts';
+
+// Pages, endpoints and error pages all go through here. The CSP itself is added by SvelteKit
+// (csp option in vite.config.ts), with a nonce per page.
+const securityHeaders: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+		if (!response.headers.has(name)) response.headers.set(name, value);
+	}
+	return response;
+};
 
 const supabase: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
@@ -86,4 +97,4 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle = sequence(supabase, authGuard);
+export const handle = sequence(securityHeaders, supabase, authGuard);
