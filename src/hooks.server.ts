@@ -8,6 +8,7 @@ import {
 	routeAccess,
 	safeRedirectTarget
 } from '#lib/server/access.ts';
+import { OFFLINE_CACHE_HEADER, OFFLINE_CACHE_PUBLIC, isOfflineCacheable } from '#lib/offline.ts';
 
 const supabase: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
@@ -62,7 +63,8 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		event.locals.role = parseUserRole(profile?.role);
 	}
 
-	const { pathname, search } = event.url;
+	// url.search is read only when needed: prerendered pages (the offline page) can't access it.
+	const { pathname } = event.url;
 
 	if (user && pathname === '/login') {
 		redirect(303, safeRedirectTarget(event.url.searchParams.get('redirectTo')));
@@ -71,7 +73,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	// Covers both page loads and form actions under /admin. RLS enforces the same rule in the database.
 	const access = routeAccess(pathname, Boolean(user), event.locals.role);
 	if (access === 'login') {
-		redirect(303, `/login?redirectTo=${encodeURIComponent(pathname + search)}`);
+		redirect(303, `/login?redirectTo=${encodeURIComponent(pathname + event.url.search)}`);
 	}
 	if (access === 'forbidden') {
 		redirect(303, '/');
@@ -83,7 +85,22 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		return new Response('No tienes permiso', { status: 403 });
 	}
 
-	return resolve(event);
+	const response = await resolve(event);
+
+	// Tells the service worker which pages it may keep for offline reading: only what an anonymous
+	// visitor sees (public, published entries). Never set with a session. See src/lib/offline.ts.
+	if (
+		isOfflineCacheable({
+			method: event.request.method,
+			pathname,
+			signedIn: Boolean(user),
+			status: response.status
+		})
+	) {
+		response.headers.set(OFFLINE_CACHE_HEADER, OFFLINE_CACHE_PUBLIC);
+	}
+
+	return response;
 };
 
 export const handle = sequence(supabase, authGuard);
