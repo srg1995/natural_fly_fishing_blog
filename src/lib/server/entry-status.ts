@@ -5,17 +5,21 @@ import {
 	type EntryStatus,
 	type EntryVisibility
 } from '#lib/entries.ts';
+import { notifyNewEntry } from '#lib/server/notify.ts';
 
 /**
  * Form action body shared by /admin/entradas and the entry page: changes an entry's status and/or visibility.
  * Expects `id` plus `status` and/or `visibility`. The first publication stamps published_at; later ones keep it.
+ * The first publication also emails the readers who asked for it (see notifyNewEntry).
  */
 export async function changeEntryPublication({
 	request,
-	locals
+	locals,
+	url
 }: {
 	request: Request;
 	locals: App.Locals;
+	url: URL;
 }) {
 	const form = await request.formData();
 	const id = String(form.get('id') ?? '');
@@ -54,11 +58,14 @@ export async function changeEntryPublication({
 		.from('entries')
 		.update(changes)
 		.eq('id', id)
-		.select('id');
+		.select('id, slug, title, excerpt');
 
 	if (updateError) return fail(500, { id, message: updateError.message });
 	// RLS silently filters the update to zero rows when the database doesn't see the user as superadmin.
 	if (!updated?.length) return fail(403, { id, message: 'No tienes permiso para cambiarla' });
+
+	// Only on the first publication: going back to draft and publishing again doesn't announce it twice.
+	if (changes.published_at) await notifyNewEntry(locals.supabase, updated[0], url.origin);
 
 	return { id, message: null };
 }

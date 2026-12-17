@@ -53,9 +53,15 @@
 								Admin
 							</a>
 						{/if}
-						<span class="hidden max-w-48 truncate px-2 text-stone-500 md:inline">
-							{data.user.email}
-						</span>
+						<a
+							href={resolve('/cuenta')}
+							title="Tu cuenta y avisos por email"
+							aria-current={page.url.pathname === '/cuenta' ? 'page' : undefined}
+							class={[navLink, 'max-w-48 truncate']}
+						>
+							<span class="hidden md:inline">{data.user.email}</span>
+							<span class="md:hidden">Cuenta</span>
+						</a>
 						<form method="POST" action="/logout">
 							<button type="submit" class={navLink}>Salir</button>
 						</form>
