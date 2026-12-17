@@ -12,6 +12,7 @@
 		type DetailField,
 		type EntryType
 	} from '#lib/entries.ts';
+	import { errorId, errorSummary, fieldErrorAttributes } from '#lib/form-errors.ts';
 	import { uploadEntryImages } from '#lib/images.ts';
 	import { getBrowserSupabase } from '#lib/supabase.ts';
 	import type { PageProps } from './$types';
@@ -93,7 +94,7 @@ El cuerpo de la entrada en **Markdown**.`;
 
 {#snippet fieldError(name: string)}
 	{#if errors[name]}
-		<p class="mt-1 text-sm text-red-700">{errors[name]}</p>
+		<p id={errorId(name)} class="mt-1 text-sm text-red-700">{errors[name]}</p>
 	{/if}
 {/snippet}
 
@@ -103,8 +104,12 @@ El cuerpo de la entrada en **Markdown**.`;
 			{field.label}{#if field.required}<span class="text-red-700"> *</span>{/if}
 		</span>
 		{#if field.kind === 'textarea'}
-			<textarea name={field.name} rows="3" value={values[field.name] ?? ''} class={inputClass}
-			></textarea>
+			<textarea
+				name={field.name}
+				rows="3"
+				value={values[field.name] ?? ''}
+				{...fieldErrorAttributes(errors, field.name)}
+				class={inputClass}></textarea>
 		{:else}
 			<input
 				name={field.name}
@@ -116,6 +121,7 @@ El cuerpo de la entrada en **Markdown**.`;
 					? `${field.placeholder ?? ''} (separados por comas)`
 					: field.placeholder}
 				value={values[field.name] ?? ''}
+				{...fieldErrorAttributes(errors, field.name)}
 				class={inputClass}
 			/>
 		{/if}
@@ -133,7 +139,16 @@ El cuerpo de la entrada en **Markdown**.`;
 			<button
 				type="button"
 				role="tab"
+				id="tab-{key}"
 				aria-selected={mode === key}
+				aria-controls="panel-{key}"
+				tabindex={mode === key ? 0 : -1}
+				onkeydown={(event) => {
+					// Arrow keys move between the two tabs, as in any tablist.
+					if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+					mode = mode === 'formulario' ? 'archivo' : 'formulario';
+					document.getElementById(`tab-${mode}`)?.focus();
+				}}
 				onclick={() => (mode = key)}
 				class={[
 					'-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors',
@@ -147,7 +162,12 @@ El cuerpo de la entrada en **Markdown**.`;
 		{/each}
 	</div>
 
-	<section class={['mt-6 space-y-6', mode !== 'archivo' && 'hidden']}>
+	<div
+		id="panel-archivo"
+		role="tabpanel"
+		aria-labelledby="tab-archivo"
+		class={['mt-6 space-y-6', mode !== 'archivo' && 'hidden']}
+	>
 		<form
 			method="POST"
 			action="?/importar"
@@ -201,9 +221,14 @@ El cuerpo de la entrada en **Markdown**.`;
 			</ul>
 			<p>* obligatorio. Las listas pueden ir como <code>[a, b]</code> o separadas por comas.</p>
 		</div>
-	</section>
+	</div>
 
-	<div class={[mode !== 'formulario' && 'hidden']}>
+	<div
+		id="panel-formulario"
+		role="tabpanel"
+		aria-labelledby="tab-formulario"
+		class={[mode !== 'formulario' && 'hidden']}
+	>
 		{#key form}
 			<form
 				method="POST"
@@ -227,6 +252,9 @@ El cuerpo de la entrada en **Markdown**.`;
 					<p class="notice notice-error" role="alert">
 						{form.message}
 					</p>
+				{:else if errorSummary(errors)}
+					<!-- Announced on submit; each message is also read when its field gets focus. -->
+					<p class="notice notice-error" role="alert">{errorSummary(errors)}</p>
 				{/if}
 
 				<div class="grid gap-4 sm:grid-cols-2">
@@ -238,6 +266,7 @@ El cuerpo de la entrada en **Markdown**.`;
 							name="type"
 							value={type}
 							onchange={(e) => (type = e.currentTarget.value as EntryType)}
+							{...fieldErrorAttributes(errors, 'type')}
 							class={inputClass}
 						>
 							{#each ENTRY_TYPE_KEYS as key (key)}
@@ -250,7 +279,12 @@ El cuerpo de la entrada en **Markdown**.`;
 					<div class="grid grid-cols-2 gap-4">
 						<label class="block">
 							<span class="field-label">Estado</span>
-							<select name="status" value={values.status ?? 'draft'} class={inputClass}>
+							<select
+								name="status"
+								value={values.status ?? 'draft'}
+								{...fieldErrorAttributes(errors, 'status')}
+								class={inputClass}
+							>
 								{#each Object.entries(ENTRY_STATUSES) as [key, label] (key)}
 									<option value={key}>{label}</option>
 								{/each}
@@ -260,7 +294,12 @@ El cuerpo de la entrada en **Markdown**.`;
 
 						<label class="block">
 							<span class="field-label">Visibilidad</span>
-							<select name="visibility" value={values.visibility ?? 'private'} class={inputClass}>
+							<select
+								name="visibility"
+								value={values.visibility ?? 'private'}
+								{...fieldErrorAttributes(errors, 'visibility')}
+								class={inputClass}
+							>
 								{#each Object.entries(ENTRY_VISIBILITIES) as [key, label] (key)}
 									<option value={key}>{label}</option>
 								{/each}
@@ -273,7 +312,13 @@ El cuerpo de la entrada en **Markdown**.`;
 						<span class="text-sm font-medium text-stone-700"
 							>Título <span class="text-red-700">*</span></span
 						>
-						<input name="title" required value={values.title ?? ''} class={inputClass} />
+						<input
+							name="title"
+							required
+							value={values.title ?? ''}
+							{...fieldErrorAttributes(errors, 'title')}
+							class={inputClass}
+						/>
 						{@render fieldError('title')}
 					</label>
 
@@ -283,6 +328,7 @@ El cuerpo de la entrada en **Markdown**.`;
 							name="slug"
 							value={values.slug ?? ''}
 							placeholder="se genera del título"
+							{...fieldErrorAttributes(errors, 'slug')}
 							class={inputClass}
 						/>
 						{@render fieldError('slug')}
@@ -294,6 +340,7 @@ El cuerpo de la entrada en **Markdown**.`;
 							name="published_at"
 							type="date"
 							value={values.published_at?.slice(0, 10) ?? ''}
+							{...fieldErrorAttributes(errors, 'published_at')}
 							class={inputClass}
 						/>
 						{@render fieldError('published_at')}
@@ -311,6 +358,7 @@ El cuerpo de la entrada en **Markdown**.`;
 							type="url"
 							value={values.video ?? ''}
 							placeholder="https://www.youtube.com/watch?v=…"
+							{...fieldErrorAttributes(errors, 'video')}
 							class={inputClass}
 						/>
 						{@render fieldError('video')}
