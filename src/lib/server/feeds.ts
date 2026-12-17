@@ -18,7 +18,7 @@ export interface SitemapEntry {
 }
 
 /** Paths kept out of search engines (also marked noindex in their pages). */
-export const DISALLOWED_PATHS = ['/admin', '/login', '/logout'];
+export const DISALLOWED_PATHS = ['/admin', '/login', '/logout', '/comentarios'];
 
 export function escapeXml(text: string): string {
 	return text
