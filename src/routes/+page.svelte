@@ -3,18 +3,63 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { ENTRY_TYPES, ENTRY_TYPE_KEYS, ENTRY_VISIBILITIES } from '#lib/entries.ts';
+	import { preloadData } from '$app/navigation';
+	import { homeQuery } from '#lib/home.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/search.ts';
 	import { TYPE_DESCRIPTIONS } from '#lib/seo.ts';
-	import type { PageProps } from './$types';
+	import type { PageData, PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
 
-	// Filter links keep the current search, so ?tipo= and ?q= combine.
-	function homeHref(tipo: string | null, q: string | null) {
-		const params = [tipo && `tipo=${tipo}`, q && `q=${encodeURIComponent(q)}`].filter(Boolean);
-		return resolve(params.length ? `/?${params.join('&')}` : '/');
+	// Filter links keep the current search, so ?tipo= and ?q= combine. They go back to page 1.
+	function homeHref(tipo: string | null, q: string | null, pagina?: number) {
+		const query = homeQuery({ tipo, q, pagina });
+		return query ? resolve(`/${query}`) : resolve('/');
+	}
+
+	// "Ver más": with JS, the next pages are appended below instead of navigating to ?pagina=N.
+	// Tied to the `data` they extend, so a new filter or search starts over from what the server sent.
+	type Listed = PageData['entries'][number];
+	type More = { base: PageData; entries: Listed[]; page: number; hasMore: boolean };
+	let more = $state.raw<More | null>(null);
+	let loadingMore = $state(false);
+	let loadError = $state(false);
+
+	let extra = $derived(more?.base === data ? more : null);
+	let entries: Listed[] = $derived(extra ? [...data.entries, ...extra.entries] : data.entries);
+	let lastPage = $derived(extra?.page ?? data.page);
+	let hasMore = $derived(extra?.hasMore ?? data.hasMore);
+	let nextHref = $derived(homeHref(data.type, data.q, lastPage + 1));
+
+	async function loadMore(event: MouseEvent) {
+		event.preventDefault();
+		if (loadingMore) return;
+		loadingMore = true;
+		loadError = false;
+		const base = data;
+		try {
+			const result = await preloadData(nextHref);
+			if (result.type !== 'loaded' || result.status !== 200) throw new Error();
+			const next = result.data as PageData;
+			if (base !== data) return;
+			// Skip anything already shown, in case an entry was published while reading.
+			const seen = new Set(entries.map((entry) => entry.id));
+			more = {
+				base,
+				entries: [
+					...(extra?.entries ?? []),
+					...next.entries.filter((entry) => !seen.has(entry.id))
+				],
+				page: next.page,
+				hasMore: next.hasMore
+			};
+		} catch {
+			loadError = true;
+		} finally {
+			loadingMore = false;
+		}
 	}
 
 	let filters = $derived([
@@ -33,12 +78,18 @@
 {:else if data.type}
 	<!-- Each type filter is its own landing page for searches like "montaje de moscas". -->
 	<Seo
-		title={ENTRY_TYPES[data.type].label}
+		title={data.page > 1
+			? `${ENTRY_TYPES[data.type].label} · Página ${data.page}`
+			: ENTRY_TYPES[data.type].label}
 		description={TYPE_DESCRIPTIONS[data.type]}
-		canonicalPath={resolve(`/?tipo=${data.type}`)}
+		canonicalPath={homeHref(data.type, null, data.page)}
 	/>
 {:else}
-	<Seo />
+	<!-- Every page of the listing is canonical to itself, so crawlers index the older entries too. -->
+	<Seo
+		title={data.page > 1 ? `Página ${data.page}` : undefined}
+		canonicalPath={homeHref(null, null, data.page)}
+	/>
 {/if}
 
 <main class="mx-auto max-w-5xl px-4 pt-10 pb-6 sm:px-6 sm:pt-16">
@@ -120,14 +171,14 @@
 	{:else}
 		{#if data.q}
 			<p class="mt-8 text-stone-600" role="status">
-				{data.entries.length}
-				{data.entries.length === 1 ? 'resultado' : 'resultados'} para «{data.q}».
+				{data.total}
+				{data.total === 1 ? 'resultado' : 'resultados'} para «{data.q}».
 				<a href={homeHref(data.type, null)} class="link">Quitar la búsqueda</a>
 			</p>
 		{/if}
 		<ul class="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2">
-			{#each data.entries as entry, i (entry.id)}
-				{@const featured = i === 0}
+			{#each entries as entry, i (entry.id)}
+				{@const featured = i === 0 && data.page === 1}
 				<li class={[featured && 'sm:col-span-2']}>
 					<a
 						href={resolve('/entries/[slug]', { slug: entry.slug })}
@@ -194,5 +245,36 @@
 				</li>
 			{/each}
 		</ul>
+
+		{#if hasMore || data.page > 1}
+			<nav aria-label="Más entradas" class="mt-12 flex flex-col items-center gap-3">
+				{#if hasMore}
+					<a
+						href={nextHref}
+						onclick={loadMore}
+						aria-disabled={loadingMore}
+						class={['btn btn-secondary', loadingMore && 'pointer-events-none opacity-60']}
+					>
+						{loadingMore ? 'Cargando…' : 'Ver más'}
+					</a>
+				{/if}
+				{#if loadError}
+					<p class="text-sm text-red-700" role="alert">
+						No se han podido cargar más entradas. <a href={nextHref} class="link"
+							>Ir a la página siguiente</a
+						>
+					</p>
+				{/if}
+				{#if data.page > 1}
+					<a href={homeHref(data.type, data.q, data.page - 1)} class="text-sm link">
+						← Entradas más recientes
+					</a>
+				{/if}
+				<p class="text-sm text-stone-500">
+					{entries.length} de {data.total}
+					{data.total === 1 ? 'entrada' : 'entradas'}
+				</p>
+			</nav>
+		{/if}
 	{/if}
 </main>
