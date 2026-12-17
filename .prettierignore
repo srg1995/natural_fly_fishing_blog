@@ -10,3 +10,6 @@ bun.lockb
 
 # Supabase backups and generated config
 /backups
+
+# Lighthouse CI reports
+.lighthouseci
