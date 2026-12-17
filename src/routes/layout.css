@@ -3,12 +3,6 @@
 @plugin '@tailwindcss/typography';
 
 /*
- * Dark mode follows the `dark` class on <html>, set before the first paint by the inline script in
- * app.html: the saved choice (light, dark) or, by default, the system's prefers-color-scheme.
- */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/*
  * Design tokens. Neutrals come from Tailwind's `stone`; `river` is the accent (deep river green)
  * and `moss` a warm secondary for small highlights. Headings use a serif stack that is already on
  * every system, so no web font is downloaded.
@@ -82,51 +76,53 @@
 	--color-info-soft: var(--color-sky-50);
 }
 
-/* Dark theme: only the semantic colors change, so no component needs dark: classes for them. */
-@layer base {
-	.dark {
-		--color-canvas: var(--color-stone-950);
-		--color-surface: var(--color-stone-900);
-		--color-muted: var(--color-stone-800);
-		--color-line: var(--color-stone-800);
-		--color-line-strong: var(--color-stone-700);
-		--color-edge: color-mix(in oklab, var(--color-white) 10%, transparent);
+/*
+ * Dark theme: the `dark` class on <html> (set before the first paint by the inline script in app.html,
+ * from the saved choice or the system's prefers-color-scheme) only swaps the semantic colors.
+ * Components never use dark: classes.
+ */
+.dark {
+	--color-canvas: var(--color-stone-950);
+	--color-surface: var(--color-stone-900);
+	--color-muted: var(--color-stone-800);
+	--color-line: var(--color-stone-800);
+	--color-line-strong: var(--color-stone-700);
+	--color-edge: color-mix(in oklab, var(--color-white) 10%, transparent);
 
-		--color-ink: var(--color-stone-50);
-		--color-ink-body: var(--color-stone-200);
-		--color-ink-soft: var(--color-stone-200);
-		--color-ink-muted: var(--color-stone-300);
-		--color-ink-faint: var(--color-stone-400);
+	--color-ink: var(--color-stone-50);
+	--color-ink-body: var(--color-stone-200);
+	--color-ink-soft: var(--color-stone-200);
+	--color-ink-muted: var(--color-stone-300);
+	--color-ink-faint: var(--color-stone-400);
 
-		--color-accent: var(--color-river-300);
-		--color-accent-strong: var(--color-river-200);
-		--color-accent-line: var(--color-river-700);
-		--color-accent-edge: var(--color-river-900);
-		--color-accent-soft: color-mix(in oklab, var(--color-river-950) 60%, transparent);
-		--color-accent-soft-hover: var(--color-river-900);
-		--color-accent-tint: color-mix(in oklab, var(--color-river-950) 35%, transparent);
-		--color-selection: var(--color-river-800);
-		--color-focus: var(--color-river-400);
-		--color-accent-hover: var(--color-river-600);
-		--color-selected: var(--color-stone-700);
-		--color-drop: color-mix(in oklab, var(--color-black) 30%, transparent);
+	--color-accent: var(--color-river-300);
+	--color-accent-strong: var(--color-river-200);
+	--color-accent-line: var(--color-river-700);
+	--color-accent-edge: var(--color-river-900);
+	--color-accent-soft: color-mix(in oklab, var(--color-river-950) 60%, transparent);
+	--color-accent-soft-hover: var(--color-river-900);
+	--color-accent-tint: color-mix(in oklab, var(--color-river-950) 35%, transparent);
+	--color-selection: var(--color-river-800);
+	--color-focus: var(--color-river-400);
+	--color-accent-hover: var(--color-river-600);
+	--color-selected: var(--color-stone-700);
+	--color-drop: color-mix(in oklab, var(--color-black) 30%, transparent);
 
-		--color-cover-start: var(--color-river-950);
-		--color-cover-middle: color-mix(in oklab, var(--color-river-950) 70%, transparent);
-		--color-cover-end: var(--color-stone-900);
-		--color-backdrop-start: var(--color-river-950);
-		--color-backdrop-end: var(--color-stone-900);
-		--color-backdrop-wave: var(--color-river-950);
+	--color-cover-start: var(--color-river-950);
+	--color-cover-middle: color-mix(in oklab, var(--color-river-950) 70%, transparent);
+	--color-cover-end: var(--color-stone-900);
+	--color-backdrop-start: var(--color-river-950);
+	--color-backdrop-end: var(--color-stone-900);
+	--color-backdrop-wave: var(--color-river-950);
 
-		--color-primary: var(--color-river-600);
-		--color-primary-hover: var(--color-river-700);
-		--color-primary-active: var(--color-river-800);
+	--color-primary: var(--color-river-600);
+	--color-primary-hover: var(--color-river-700);
+	--color-primary-active: var(--color-river-800);
 
-		--color-danger: var(--color-red-300);
-		--color-danger-soft: color-mix(in oklab, var(--color-red-950) 50%, transparent);
-		--color-info: var(--color-sky-200);
-		--color-info-soft: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
-	}
+	--color-danger: var(--color-red-300);
+	--color-danger-soft: color-mix(in oklab, var(--color-red-950) 50%, transparent);
+	--color-info: var(--color-sky-200);
+	--color-info-soft: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
 }
 
 @layer base {
