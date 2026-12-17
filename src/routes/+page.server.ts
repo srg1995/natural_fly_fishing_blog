@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { isEntryType, type Entry } from '#lib/entries.ts';
 import { pageCacheHeaders } from '#lib/server/cache.ts';
-import { signImagePaths } from '#lib/server/images.ts';
+import { signResponsiveImages } from '#lib/server/images.ts';
 
 type ListedEntry = Pick<
 	Entry,
@@ -38,7 +38,7 @@ export const load = async ({ locals, url, request, setHeaders }) => {
 	// Every anonymous visitor gets the same page, so the CDN can serve it (see cache.ts).
 	setHeaders(pageCacheHeaders(Boolean(locals.user), request.headers.get('cookie')));
 
-	const urls = await signImagePaths(
+	const covers = await signResponsiveImages(
 		locals.supabase,
 		entries.flatMap((entry) => entry.entry_images.map((image) => image.path))
 	);
@@ -47,7 +47,7 @@ export const load = async ({ locals, url, request, setHeaders }) => {
 		type,
 		entries: entries.map(({ entry_images, ...entry }) => ({
 			...entry,
-			coverUrl: entry_images[0] ? (urls[entry_images[0].path] ?? null) : null
+			cover: entry_images[0] ? (covers[entry_images[0].path] ?? null) : null
 		}))
 	};
 };
