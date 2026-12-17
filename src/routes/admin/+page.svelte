@@ -48,7 +48,9 @@
 				<p class={cardLabel}>Publicadas</p>
 				<p class={cardValue}>{numberFormat.format(data.entries.published)}</p>
 				<p class={cardNote}>
-					{data.entries.public} públicas · {data.entries.private} privadas
+					{data.entries.public} públicas · {data.entries.private} privadas{data.entries.scheduled
+						? ` · ${data.entries.scheduled} programadas`
+						: ''}
 				</p>
 			</div>
 			<div class={card}>

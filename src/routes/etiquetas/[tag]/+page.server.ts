@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { CARD_COLUMNS, withCoverUrls, type CardRow } from '#lib/server/entry-cards.ts';
+import { liveFilter } from '#lib/scheduling.ts';
 
 // More than enough for a personal blog; past this, the tag page would need the home page's pagination.
 const MAX_ENTRIES = 100;
@@ -18,7 +19,9 @@ export const load = async ({ params, locals }) => {
 		.from('entries')
 		.select(`${CARD_COLUMNS}, entry_tags!inner(tag_id)`)
 		.eq('entry_tags.tag_id', tag.id)
-		.eq('status', 'published');
+		.eq('status', 'published')
+		// Scheduled entries stay hidden until their date (RLS does it too, except for superadmins).
+		.or(liveFilter());
 	// Defense in depth, as on the home page: RLS already hides private entries without a session.
 	if (!locals.user) query = query.eq('visibility', 'public');
 

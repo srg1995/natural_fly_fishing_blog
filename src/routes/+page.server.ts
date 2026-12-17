@@ -3,6 +3,7 @@ import { isEntryType } from '#lib/entries.ts';
 import { pageRange, parsePage } from '#lib/home.ts';
 import { CARD_COLUMNS, withCoverUrls, type CardRow } from '#lib/server/entry-cards.ts';
 import { normalizeQuery, toSearchTerms } from '#lib/search.ts';
+import { liveFilter } from '#lib/scheduling.ts';
 
 export const load = async ({ locals, url }) => {
 	// ?tipo=<entry type>; anything unknown just shows everything.
@@ -23,7 +24,9 @@ export const load = async ({ locals, url }) => {
 			// The total (after RLS and filters) tells whether there is a next page.
 			{ count: 'exact' }
 		)
-		.eq('status', 'published');
+		.eq('status', 'published')
+		// Scheduled entries stay hidden until their date (RLS does it too, except for superadmins).
+		.or(liveFilter());
 	if (type) query = query.eq('type', type);
 	if (q)
 		query = query.textSearch('search', toSearchTerms(q), { type: 'websearch', config: 'spanish' });
