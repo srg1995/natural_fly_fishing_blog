@@ -4,6 +4,8 @@ import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
 import {
 	canWriteEntryPage,
+	MFA_PATH,
+	parseAssuranceLevel,
 	parseUserRole,
 	routeAccess,
 	safeRedirectTarget
@@ -44,12 +46,13 @@ const supabase: Handle = async ({ event, resolve }) => {
 };
 
 // Reading is open: which entries each visitor sees is decided by RLS (public / private / draft).
-// Only /admin needs a session here, and a superadmin one.
+// Only /admin needs a session here: a superadmin one, with the second factor verified (aal2).
 const authGuard: Handle = async ({ event, resolve }) => {
 	const { session, user } = await event.locals.safeGetSession();
 	event.locals.session = session;
 	event.locals.user = user;
 	event.locals.role = null;
+	event.locals.aal = null;
 
 	if (user) {
 		const { data: profile, error: profileError } = await event.locals.supabase
@@ -60,6 +63,10 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		// A failed read or a missing profile leaves the user as a reader: errors never grant permissions.
 		if (profileError) console.error('[roles]', profileError.code, profileError.message);
 		event.locals.role = parseUserRole(profile?.role);
+
+		// Read from the access token that getUser() has just validated; no extra request.
+		const { data: aal } = await event.locals.supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+		event.locals.aal = parseAssuranceLevel(aal?.currentLevel);
 	}
 
 	const { pathname, search } = event.url;
@@ -69,17 +76,21 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	}
 
 	// Covers both page loads and form actions under /admin. RLS enforces the same rule in the database.
-	const access = routeAccess(pathname, Boolean(user), event.locals.role);
+	const access = routeAccess(pathname, Boolean(user), event.locals.role, event.locals.aal);
 	if (access === 'login') {
 		redirect(303, `/login?redirectTo=${encodeURIComponent(pathname + search)}`);
+	}
+	// A superadmin with the password alone: ask for the TOTP code (or set it up) first.
+	if (access === 'mfa') {
+		redirect(303, `${MFA_PATH}?redirectTo=${encodeURIComponent(pathname + search)}`);
 	}
 	if (access === 'forbidden') {
 		redirect(303, '/');
 	}
 
-	// Entry pages are open to read, but their form actions (POST) are for superadmins only.
+	// Entry pages are open to read, but their form actions (POST) are for superadmins with MFA only.
 	// Rejected here before any action runs; each action and RLS check it again.
-	if (!canWriteEntryPage(event.request.method, pathname, event.locals.role)) {
+	if (!canWriteEntryPage(event.request.method, pathname, event.locals)) {
 		return new Response('No tienes permiso', { status: 403 });
 	}
 

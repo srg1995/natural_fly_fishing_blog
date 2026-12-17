@@ -79,9 +79,10 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 - **RLS es la fuente de verdad.** Cada visitante recibe lo que RLS le deja leer. Si una consulta devuelve menos filas de las esperadas, piensa primero en RLS.
 - **Protección extra sin sesión:** la portada y `/entries/[slug]` también filtran `visibility = 'public'` cuando no hay sesión. Se añadió después de que una política mal configurada en producción mostrara entradas privadas a visitantes anónimos. No lo quites.
 - **Comprobar RLS de verdad:** consulta la API REST con la publishable key y sin sesión (`curl "$URL/rest/v1/entries?select=slug,status,visibility" -H "apikey: $KEY"`), o en SQL con `set role anon;`. Las políticas que están en producción pueden no coincidir con las migraciones si alguna no se aplicó o se tocó desde el panel.
-- **`es_admin()`** (SQL) devuelve `true` para el rol `superadmin`. Todas las políticas de escritura lo usan.
+- **`es_admin()`** (SQL) devuelve `true` para el rol `superadmin` con el doble factor verificado (`aal2` en el JWT). Todas las políticas de escritura lo usan.
+- **Doble factor (MFA):** un superadmin con solo la contraseña (`aal1`) es un lector más. Los hooks rellenan `locals.aal`; `/admin` redirige a `/mfa` (alta del TOTP con QR o petición del código). Para comprobar permisos de escritura usa `isVerifiedSuperadmin(locals)` o `superadminOnly`, nunca `locals.role === 'superadmin'` a secas. Los `reader` no usan MFA.
 - **Tablas de detalle y `entry_images`:** sus políticas de lectura usan `exists (select 1 from entries …)`. Esa subconsulta pasa por la RLS de `entries`, así que heredan su visibilidad.
-- **En la app,** `/admin` está protegido en los hooks, y eso cubre páginas y acciones. Una acción fuera de `/admin` que escriba datos (por ejemplo en `/entries/[slug]`) **debe comprobar `locals.role === 'superadmin'` por sí misma**.
+- **En la app,** `/admin` está protegido en los hooks, y eso cubre páginas y acciones. Una acción fuera de `/admin` que escriba datos (por ejemplo en `/entries/[slug]`) **debe comprobarlo por sí misma** con `superadminOnly` (superadmin con `aal2`).
 - **Escrituras bloqueadas:** cuando RLS bloquea un `update` o `delete`, no da error: afecta a 0 filas. Añade `.select('id')` y comprueba que vuelve algo.
 - **Roles:** nadie puede cambiar su rol desde la app, porque `profiles` no tiene política de `update`.
 
