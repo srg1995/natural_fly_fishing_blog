@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { isEntryType, type Entry } from '#lib/entries.ts';
-import { signImagePaths } from '#lib/server/images.ts';
+import { signResponsiveImages } from '#lib/server/images.ts';
 import { normalizeQuery, toSearchTerms } from '#lib/search.ts';
 
 type ListedEntry = Pick<
@@ -39,7 +39,7 @@ export const load = async ({ locals, url }) => {
 
 	if (err) error(500, err.message);
 
-	const urls = await signImagePaths(
+	const covers = await signResponsiveImages(
 		locals.supabase,
 		entries.flatMap((entry) => entry.entry_images.map((image) => image.path))
 	);
@@ -49,7 +49,7 @@ export const load = async ({ locals, url }) => {
 		q,
 		entries: entries.map(({ entry_images, ...entry }) => ({
 			...entry,
-			coverUrl: entry_images[0] ? (urls[entry_images[0].path] ?? null) : null
+			cover: entry_images[0] ? (covers[entry_images[0].path] ?? null) : null
 		}))
 	};
 };

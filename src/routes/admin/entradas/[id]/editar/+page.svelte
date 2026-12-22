@@ -27,7 +27,7 @@
 
 <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
 	<div class="flex flex-wrap items-center justify-between gap-4">
-		<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+		<h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
 			Editar entrada
 		</h1>
 		<a href={resolve('/entries/[slug]', { slug: data.entry.slug })} class="link">Ver la entrada</a>
@@ -41,7 +41,7 @@
 
 			<EntryFields {values} {errors} currentSlug={data.entry.slug} />
 
-			<p class="text-sm text-stone-500">
+			<p class="text-sm text-ink-faint">
 				Las fotos y el vídeo se gestionan desde la propia entrada.
 			</p>
 
