@@ -33,14 +33,14 @@
 
 {#snippet fieldError(name: string)}
 	{#if errors[name]}
-		<p class="mt-1 text-sm text-red-700">{errors[name]}</p>
+		<p class="mt-1 text-sm text-danger">{errors[name]}</p>
 	{/if}
 {/snippet}
 
 {#snippet detailInput(field: DetailField)}
 	<label class={['block', field.kind === 'textarea' && 'sm:col-span-2']}>
 		<span class="field-label">
-			{field.label}{#if field.required}<span class="text-red-700"> *</span>{/if}
+			{field.label}{#if field.required}<span class="text-danger"> *</span>{/if}
 		</span>
 		{#if field.kind === 'textarea'}
 			<textarea name={field.name} rows="3" value={values[field.name] ?? ''} class={inputClass}
@@ -65,13 +65,13 @@
 
 <div class="grid gap-4 sm:grid-cols-2">
 	<label class="block">
-		<span class="text-sm font-medium text-stone-700">Tipo <span class="text-red-700">*</span></span>
+		<span class="text-sm font-medium text-ink-soft">Tipo <span class="text-danger">*</span></span>
 		{#if editing}
 			<input type="hidden" name="type" value={type} />
 			<select disabled class={inputClass} aria-describedby="type-locked">
 				<option>{ENTRY_TYPES[type].label}</option>
 			</select>
-			<span id="type-locked" class="mt-1 block text-sm text-stone-500">
+			<span id="type-locked" class="mt-1 block text-sm text-ink-faint">
 				El tipo no se puede cambiar al editar.
 			</span>
 		{:else}
@@ -112,9 +112,7 @@
 	</div>
 
 	<label class="block sm:col-span-2">
-		<span class="text-sm font-medium text-stone-700"
-			>Título <span class="text-red-700">*</span></span
-		>
+		<span class="text-sm font-medium text-ink-soft">Título <span class="text-danger">*</span></span>
 		<input name="title" required value={values.title ?? ''} class={inputClass} />
 		{@render fieldError('title')}
 	</label>
@@ -127,11 +125,11 @@
 				value={values.slug ?? currentSlug ?? ''}
 				placeholder="se genera del título"
 				readonly={editing && !changeSlug}
-				class={[inputClass, editing && !changeSlug && 'bg-stone-100 text-stone-500']}
+				class={[inputClass, editing && !changeSlug && 'bg-muted text-ink-faint']}
 			/>
 		</label>
 		{#if editing}
-			<label class="mt-2 flex items-center gap-2 text-sm text-stone-600">
+			<label class="mt-2 flex items-center gap-2 text-sm text-ink-muted">
 				<input type="checkbox" name="cambiar_slug" bind:checked={changeSlug} class="rounded" />
 				Cambiar el slug (los enlaces antiguos dejarán de funcionar)
 			</label>
@@ -168,8 +166,8 @@
 	</label>
 </div>
 
-<fieldset class="rounded-xl border border-river-100 bg-river-50/40 p-4">
-	<legend class="px-1 text-sm font-semibold text-stone-900">{ENTRY_TYPES[type].label}</legend>
+<fieldset class="rounded-xl border border-accent-edge bg-accent-tint p-4">
+	<legend class="px-1 text-sm font-semibold text-ink">{ENTRY_TYPES[type].label}</legend>
 	<div class="grid gap-4 sm:grid-cols-2">
 		{#each ENTRY_TYPES[type].fields as field (field.name)}
 			{@render detailInput(field)}

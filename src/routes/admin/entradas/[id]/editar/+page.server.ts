@@ -1,7 +1,7 @@
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { ENTRY_TYPES, type EntryWithDetails } from '#lib/entries.ts';
-import { IMAGES_BUCKET } from '#lib/images.ts';
+import { IMAGES_BUCKET, imageFilePaths } from '#lib/images.ts';
 import {
 	entryToFormValues,
 	keepPublishedTime,
@@ -107,7 +107,8 @@ export const actions = {
 		if (listError) return fail(500, { message: listError.message });
 
 		const paths = new Set([
-			...(images ?? []).map((image) => image.path as string),
+			// Each photo plus its smaller copies (missing names are ignored).
+			...(images ?? []).flatMap((image) => imageFilePaths(image.path as string)),
 			// Entries without an id are subfolders, not files.
 			...(files ?? []).filter((file) => file.id).map((file) => `${id}/${file.name}`)
 		]);
