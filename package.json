@@ -18,7 +18,9 @@
 		"db:stop": "supabase stop",
 		"db:env": "bash scripts/supabase/local-env.sh",
 		"db:backup": "bash scripts/supabase/backup-prod.sh",
-		"db:restore": "bash scripts/supabase/restore-local.sh"
+		"db:restore": "bash scripts/supabase/restore-local.sh",
+		"db:test": "supabase test db",
+		"db:policies": "bun scripts/supabase/compare-policies.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

@@ -22,6 +22,8 @@ bun run db:start     # Supabase local en Docker (aplica supabase/migrations)
 bun run db:env       # .env.development.local apuntando a Supabase local
 bun run db:backup    # respaldo de producción en backups/ (credenciales en .env.backup)
 bun run db:restore   # carga el último respaldo en Supabase local (borra la local)
+bun run db:test      # tests de RLS con pgTAP (supabase/tests) contra Supabase local
+bun run db:policies  # compara las políticas del último respaldo con las migraciones
 ```
 
 Antes de dar algo por terminado: `check`, `lint` y los tests de servidor en verde.
@@ -78,6 +80,7 @@ Muchos ejemplos de internet son de SvelteKit 1/2 y aquí no funcionan:
 
 - **RLS es la fuente de verdad.** Cada visitante recibe lo que RLS le deja leer. Si una consulta devuelve menos filas de las esperadas, piensa primero en RLS.
 - **Protección extra sin sesión:** la portada y `/entries/[slug]` también filtran `visibility = 'public'` cuando no hay sesión. Se añadió después de que una política mal configurada en producción mostrara entradas privadas a visitantes anónimos. No lo quites.
+- **Tests de RLS:** [`supabase/tests/rls.test.sql`](supabase/tests/rls.test.sql) comprueba la tabla de arriba para `entries`, una tabla de detalle, `entry_images` y Storage, y que un `reader` no puede escribir ni cambiarse el rol. La CI los ejecuta (job _RLS_) sobre una base creada solo con las migraciones. Una política nueva o cambiada lleva su test.
 - **Comprobar RLS de verdad:** consulta la API REST con la publishable key y sin sesión (`curl "$URL/rest/v1/entries?select=slug,status,visibility" -H "apikey: $KEY"`), o en SQL con `set role anon;`. Las políticas que están en producción pueden no coincidir con las migraciones si alguna no se aplicó o se tocó desde el panel.
 - **`es_admin()`** (SQL) devuelve `true` para el rol `superadmin`. Todas las políticas de escritura lo usan.
 - **Tablas de detalle y `entry_images`:** sus políticas de lectura usan `exists (select 1 from entries …)`. Esa subconsulta pasa por la RLS de `entries`, así que heredan su visibilidad.
