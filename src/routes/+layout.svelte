@@ -3,6 +3,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
 	import { SITE_NAME } from '#lib/seo.ts';
+	import { canAnimateNavigation } from '#lib/view-transitions.ts';
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -13,9 +14,10 @@
 	let bare = $derived(page.url.pathname === '/login');
 	let inAdmin = $derived(page.url.pathname.startsWith('/admin'));
 
-	// Cross-fade between pages where the browser supports view transitions.
+	// Cross-fade between pages where the browser supports view transitions, and morph the cover photo
+	// shared by a card and its entry (see coverTransitionName). Skipped with prefers-reduced-motion.
 	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+		if (!canAnimateNavigation()) return;
 		return new Promise((done) => {
 			document.startViewTransition(async () => {
 				done();
