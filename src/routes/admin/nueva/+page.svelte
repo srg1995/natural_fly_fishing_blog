@@ -93,14 +93,14 @@ El cuerpo de la entrada en **Markdown**.`;
 
 {#snippet fieldError(name: string)}
 	{#if errors[name]}
-		<p class="mt-1 text-sm text-red-700">{errors[name]}</p>
+		<p class="mt-1 text-sm text-danger">{errors[name]}</p>
 	{/if}
 {/snippet}
 
 {#snippet detailInput(field: DetailField)}
 	<label class={['block', field.kind === 'textarea' && 'sm:col-span-2']}>
 		<span class="field-label">
-			{field.label}{#if field.required}<span class="text-red-700"> *</span>{/if}
+			{field.label}{#if field.required}<span class="text-danger"> *</span>{/if}
 		</span>
 		{#if field.kind === 'textarea'}
 			<textarea name={field.name} rows="3" value={values[field.name] ?? ''} class={inputClass}
@@ -124,11 +124,11 @@ El cuerpo de la entrada en **Markdown**.`;
 {/snippet}
 
 <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-	<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+	<h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
 		Nueva entrada
 	</h1>
 
-	<div class="mt-6 flex gap-1 border-b border-stone-200" role="tablist">
+	<div class="mt-6 flex gap-1 border-b border-line" role="tablist">
 		{#each [['formulario', 'Formulario'], ['archivo', 'Archivo Markdown']] as const as [key, label] (key)}
 			<button
 				type="button"
@@ -138,8 +138,8 @@ El cuerpo de la entrada en **Markdown**.`;
 				class={[
 					'-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors',
 					mode === key
-						? 'border-river-700 text-river-800'
-						: 'border-transparent text-stone-500 hover:text-stone-800'
+						? 'border-river-700 text-accent-strong'
+						: 'border-transparent text-ink-faint hover:text-ink-body'
 				]}
 			>
 				{label}
@@ -170,7 +170,7 @@ El cuerpo de la entrada en **Markdown**.`;
 					{form.importError}
 				</p>
 			{/if}
-			<p class="text-sm text-stone-500">
+			<p class="text-sm text-ink-faint">
 				Se cargará en el formulario para que lo revises antes de guardar.
 			</p>
 			<button type="submit" disabled={submitting} class="btn btn-primary">
@@ -178,7 +178,7 @@ El cuerpo de la entrada en **Markdown**.`;
 			</button>
 		</form>
 
-		<div class="prose prose-sm max-w-none prose-stone">
+		<div class="prose prose-sm max-w-none prose-theme">
 			<h2>Formato del archivo</h2>
 			<p>
 				Los campos van en un bloque <em>frontmatter</em> YAML al principio y el resto del archivo es
@@ -231,8 +231,8 @@ El cuerpo de la entrada en **Markdown**.`;
 
 				<div class="grid gap-4 sm:grid-cols-2">
 					<label class="block">
-						<span class="text-sm font-medium text-stone-700"
-							>Tipo <span class="text-red-700">*</span></span
+						<span class="text-sm font-medium text-ink-soft"
+							>Tipo <span class="text-danger">*</span></span
 						>
 						<select
 							name="type"
@@ -270,8 +270,8 @@ El cuerpo de la entrada en **Markdown**.`;
 					</div>
 
 					<label class="block sm:col-span-2">
-						<span class="text-sm font-medium text-stone-700"
-							>Título <span class="text-red-700">*</span></span
+						<span class="text-sm font-medium text-ink-soft"
+							>Título <span class="text-danger">*</span></span
 						>
 						<input name="title" required value={values.title ?? ''} class={inputClass} />
 						{@render fieldError('title')}
@@ -317,10 +317,8 @@ El cuerpo de la entrada en **Markdown**.`;
 					</label>
 				</div>
 
-				<fieldset class="rounded-xl border border-river-100 bg-river-50/40 p-4">
-					<legend class="px-1 text-sm font-semibold text-stone-900"
-						>{ENTRY_TYPES[type].label}</legend
-					>
+				<fieldset class="rounded-xl border border-accent-edge bg-accent-tint p-4">
+					<legend class="px-1 text-sm font-semibold text-ink">{ENTRY_TYPES[type].label}</legend>
 					<div class="grid gap-4 sm:grid-cols-2">
 						{#each ENTRY_TYPES[type].fields as field (field.name)}
 							{@render detailInput(field)}
@@ -347,7 +345,7 @@ El cuerpo de la entrada en **Markdown**.`;
 						onchange={(e) => (photoCount = e.currentTarget.files?.length ?? 0)}
 						class="file-field"
 					/>
-					<span class="mt-1 block text-sm text-stone-500">
+					<span class="mt-1 block text-sm text-ink-faint">
 						{photoCount > 0
 							? `${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}. La primera será la portada.`
 							: 'Opcional. La primera será la portada; luego puedes añadir más desde la entrada.'}
