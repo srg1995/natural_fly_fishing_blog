@@ -51,7 +51,7 @@
 	const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 	const arrowClass =
-		'absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-stone-900 opacity-0 shadow-lg ring-1 ring-black/5 backdrop-blur-md transition duration-300 group-hover:opacity-100 hover:scale-105 hover:bg-white/90 focus-visible:opacity-100 sm:flex';
+		'absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface/70 text-ink opacity-0 shadow-lg ring-1 ring-edge backdrop-blur-md transition duration-300 group-hover:opacity-100 hover:scale-105 hover:bg-surface/90 focus-visible:opacity-100 sm:flex';
 </script>
 
 <svelte:window onresize={update} />
@@ -93,7 +93,7 @@
 					{@const d = Math.max(-1, Math.min(1, i - progress))}
 					<li
 						bind:this={slides[i]}
-						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-stone-200"
+						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-line"
 						style:view-transition-name={i === 0 ? coverTransitionName : undefined}
 						style:--d={d}
 						style:--a={Math.abs(d)}
@@ -147,7 +147,7 @@
 						class="group/dot h-6 flex-1"
 					>
 						<span
-							class="block h-1 overflow-hidden rounded-full bg-stone-300 transition-colors group-hover/dot:bg-stone-400"
+							class="block h-1 overflow-hidden rounded-full bg-line-strong transition-colors group-hover/dot:bg-stone-400"
 						>
 							<span
 								class="block h-full origin-left rounded-full bg-river-700"
@@ -157,7 +157,7 @@
 					</button>
 				{/each}
 			</div>
-			<span class="text-xs text-stone-500 tabular-nums" aria-live="polite">
+			<span class="text-xs text-ink-faint tabular-nums" aria-live="polite">
 				{current + 1} / {images.length}
 			</span>
 		</div>
