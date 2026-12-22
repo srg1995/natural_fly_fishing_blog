@@ -13,7 +13,16 @@
 		alt?: string | null;
 		caption?: string | null;
 	};
-	let { images, alt }: { images: CarouselImage[]; alt: string } = $props();
+	let {
+		images,
+		alt,
+		coverTransitionName
+	}: {
+		images: CarouselImage[];
+		alt: string;
+		/** view-transition-name for the first photo, shared with the entry's card on the home page. */
+		coverTransitionName?: string;
+	} = $props();
 
 	// The column is at most max-w-3xl; on small screens each slide is ~76% of the width (12% padding).
 	const SIZES = '(min-width: 768px) 720px, 80vw';
@@ -77,6 +86,7 @@
 				height="1000"
 				alt={imageAlt(images[0], alt)}
 				fetchpriority="high"
+				style:view-transition-name={coverTransitionName}
 				class="aspect-[3/2] w-full rounded-2xl object-cover"
 			/>
 		</a>
@@ -102,6 +112,7 @@
 					<li
 						bind:this={slides[i]}
 						class="slide flex w-full shrink-0 snap-center flex-col overflow-hidden rounded-2xl bg-stone-200"
+						style:view-transition-name={i === 0 ? coverTransitionName : undefined}
 						style:--d={d}
 						style:--a={Math.abs(d)}
 						aria-roledescription="foto"
