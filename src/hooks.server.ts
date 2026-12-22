@@ -74,7 +74,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		event.locals.role = parseUserRole(profile?.role);
 	}
 
-	// url.search is read only when needed: prerendered pages (the offline page) can't access it.
+	// url.search is read only when needed: prerendered pages can't access it.
 	const { pathname } = event.url;
 
 	if (user && pathname === '/login') {

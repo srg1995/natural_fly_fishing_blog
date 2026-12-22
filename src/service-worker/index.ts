@@ -29,6 +29,8 @@ const appFileSet = new Set(
 		...immutable.map((file) => file.path),
 		...assets.map((file) => file.path),
 		...prerendered.map((file) => file.path),
+		// Rendered by the server like any page (it can't be prerendered: app.html carries a CSP nonce).
+		OFFLINE_PAGE,
 		`${OFFLINE_PAGE.slice(1)}/__data.json`
 	].map(toPathname)
 );
@@ -151,7 +153,7 @@ async function saveCounterpart(cache: Cache, url: URL, isData: boolean) {
 }
 
 /**
- * The offline page is prerendered with paths relative to its own URL, so it is shown through a
+ * The offline page is cached with asset paths relative to its own URL, so it is shown through a
  * redirect to /sin-conexion rather than under the URL that failed.
  */
 function offlineRedirect() {
