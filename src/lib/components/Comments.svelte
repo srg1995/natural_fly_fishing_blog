@@ -31,22 +31,22 @@
 	let approvedCount = $derived(comments.filter((comment) => comment.approved).length);
 </script>
 
-<section aria-labelledby="{ids}-title" class="mt-14 border-t border-stone-200 pt-10">
-	<h2 id="{ids}-title" class="font-display text-2xl font-semibold text-stone-900">
+<section aria-labelledby="{ids}-title" class="mt-14 border-t border-line pt-10">
+	<h2 id="{ids}-title" class="font-display text-2xl font-semibold text-ink">
 		Comentarios
-		{#if approvedCount}<span class="text-stone-500">({approvedCount})</span>{/if}
+		{#if approvedCount}<span class="text-ink-faint">({approvedCount})</span>{/if}
 	</h2>
 
 	{#if comments.length === 0}
-		<p class="mt-3 text-stone-600">Todavía no hay comentarios.</p>
+		<p class="mt-3 text-ink-muted">Todavía no hay comentarios.</p>
 	{:else}
 		<ul class="mt-6 space-y-4">
 			{#each comments as comment (comment.id)}
 				<li class={['card p-4', !comment.approved && 'border-dashed']}>
 					<div class="flex flex-wrap items-baseline justify-between gap-2">
 						<p class="text-sm">
-							<span class="font-semibold text-stone-900">{comment.author_name}</span>
-							<time datetime={comment.created_at} class="text-stone-500">
+							<span class="font-semibold text-ink">{comment.author_name}</span>
+							<time datetime={comment.created_at} class="text-ink-faint">
 								· {dateFormat.format(new Date(comment.created_at))}
 							</time>
 						</p>
@@ -58,7 +58,7 @@
 							</span>
 						{/if}
 					</div>
-					<p class="mt-2 text-pretty whitespace-pre-line text-stone-700">{comment.body}</p>
+					<p class="mt-2 text-pretty whitespace-pre-line text-ink-soft">{comment.body}</p>
 					{#if comment.user_id === userId || isSuperadmin}
 						<form
 							method="POST"
@@ -72,7 +72,7 @@
 							class="mt-2"
 						>
 							<input type="hidden" name="commentId" value={comment.id} />
-							<button type="submit" class="text-sm font-medium text-red-700 hover:underline">
+							<button type="submit" class="text-sm font-medium text-danger hover:underline">
 								Borrar<span class="sr-only"> el comentario de {comment.author_name}</span>
 							</button>
 						</form>
@@ -109,7 +109,7 @@
 			}}
 			class="mt-8 space-y-4 card p-5"
 		>
-			<h3 class="font-semibold text-stone-900">Deja un comentario</h3>
+			<h3 class="font-semibold text-ink">Deja un comentario</h3>
 			<input type="hidden" name="entryId" value={entryId} />
 			<label class="block">
 				<span class="field-label">Nombre</span>
@@ -124,7 +124,7 @@
 					class="field"
 				/>
 				{#if errors.author_name}
-					<span id="{ids}-name-error" class="mt-1 block text-sm text-red-700">
+					<span id="{ids}-name-error" class="mt-1 block text-sm text-danger">
 						{errors.author_name}
 					</span>
 				{/if}
@@ -140,12 +140,12 @@
 					aria-invalid={errors.body ? 'true' : undefined}
 					aria-describedby="{ids}-body-help{errors.body ? ` ${ids}-body-error` : ''}"
 					class="field"></textarea>
-				<span id="{ids}-body-help" class="mt-1 block text-sm text-stone-500">
+				<span id="{ids}-body-help" class="mt-1 block text-sm text-ink-faint">
 					Texto sin formato. Los comentarios se revisan antes de publicarse.
 					{values.body.length}/{COMMENT_MAX_LENGTH}
 				</span>
 				{#if errors.body}
-					<span id="{ids}-body-error" class="mt-1 block text-sm text-red-700">{errors.body}</span>
+					<span id="{ids}-body-error" class="mt-1 block text-sm text-danger">{errors.body}</span>
 				{/if}
 			</label>
 			<div aria-live="polite">
@@ -160,7 +160,7 @@
 			</button>
 		</form>
 	{:else}
-		<p class="mt-8 text-stone-600">
+		<p class="mt-8 text-ink-muted">
 			<a href={resolve(`/login?redirectTo=${encodeURIComponent(page.url.pathname)}`)} class="link"
 				>Entra</a
 			> para dejar un comentario.

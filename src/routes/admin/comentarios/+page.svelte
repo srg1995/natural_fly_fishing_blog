@@ -13,18 +13,18 @@
 
 {#snippet commentItem(comment: (typeof data.pending)[number], pending: boolean)}
 	<li class="px-4 py-4">
-		<p class="text-sm text-stone-500">
-			<span class="font-semibold text-stone-900">{comment.author_name}</span>
+		<p class="text-sm text-ink-faint">
+			<span class="font-semibold text-ink">{comment.author_name}</span>
 			· {dateFormat.format(new Date(comment.created_at))}
 			{#if comment.entries}
 				· en
 				<a
 					href={resolve('/entries/[slug]', { slug: comment.entries.slug })}
-					class="text-stone-700 hover:text-river-700 hover:underline">{comment.entries.title}</a
+					class="text-ink-soft hover:text-accent hover:underline">{comment.entries.title}</a
 				>
 			{/if}
 		</p>
-		<p class="mt-2 text-pretty whitespace-pre-line text-stone-800">{comment.body}</p>
+		<p class="mt-2 text-pretty whitespace-pre-line text-ink-body">{comment.body}</p>
 		<div class="mt-3 flex flex-wrap gap-2">
 			{#if pending}
 				<form method="POST" action="?/aprobar" use:enhance>
@@ -46,19 +46,19 @@
 {/snippet}
 
 <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-	<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+	<h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
 		Comentarios
 	</h1>
-	<p class="mt-1 text-stone-500">Los comentarios no se publican hasta que los apruebas.</p>
+	<p class="mt-1 text-ink-faint">Los comentarios no se publican hasta que los apruebas.</p>
 
 	<section aria-labelledby="pendientes" class="mt-8">
-		<h2 id="pendientes" class="font-semibold text-stone-900">
+		<h2 id="pendientes" class="font-semibold text-ink">
 			Pendientes ({data.pending.length})
 		</h2>
 		{#if data.pending.length === 0}
-			<p class="mt-3 text-stone-500">No hay comentarios pendientes.</p>
+			<p class="mt-3 text-ink-faint">No hay comentarios pendientes.</p>
 		{:else}
-			<ul class="mt-3 divide-y divide-stone-200 overflow-hidden card">
+			<ul class="mt-3 divide-y divide-line overflow-hidden card">
 				{#each data.pending as comment (comment.id)}
 					{@render commentItem(comment, true)}
 				{/each}
@@ -67,11 +67,11 @@
 	</section>
 
 	<section aria-labelledby="aprobados" class="mt-10">
-		<h2 id="aprobados" class="font-semibold text-stone-900">Aprobados recientemente</h2>
+		<h2 id="aprobados" class="font-semibold text-ink">Aprobados recientemente</h2>
 		{#if data.approved.length === 0}
-			<p class="mt-3 text-stone-500">Todavía no hay comentarios aprobados.</p>
+			<p class="mt-3 text-ink-faint">Todavía no hay comentarios aprobados.</p>
 		{:else}
-			<ul class="mt-3 divide-y divide-stone-200 overflow-hidden card">
+			<ul class="mt-3 divide-y divide-line overflow-hidden card">
 				{#each data.approved as comment (comment.id)}
 					{@render commentItem(comment, false)}
 				{/each}

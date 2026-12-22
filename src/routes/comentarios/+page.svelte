@@ -10,7 +10,7 @@
 <Seo title="Comentarios" noindex />
 
 <main class="mx-auto max-w-xl px-4 py-16 text-center">
-	<h1 class="font-display text-3xl font-semibold text-stone-900">
+	<h1 class="font-display text-3xl font-semibold text-ink">
 		{#if form && 'sent' in form}
 			Comentario enviado
 		{:else if form && 'deleted' in form}
@@ -21,7 +21,7 @@
 			Comentarios
 		{/if}
 	</h1>
-	<p class="mt-4 text-stone-600">
+	<p class="mt-4 text-ink-muted">
 		{#if form && 'sent' in form}
 			Se publicará cuando lo apruebe el autor del blog.
 		{:else if form?.message}
