@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import Logo from '#lib/components/Logo.svelte';
+	import SpeedInsights from '#lib/components/SpeedInsights.svelte';
 	import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
 	import { SITE_NAME } from '#lib/seo.ts';
 	import { canAnimateNavigation } from '#lib/view-transitions.ts';
@@ -96,3 +97,8 @@
 		</footer>
 	{/if}
 </div>
+
+<!-- Only measured where Vercel serves the script (previews and production). -->
+{#if !import.meta.env.DEV}
+	<SpeedInsights />
+{/if}
