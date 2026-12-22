@@ -27,12 +27,114 @@
 	--color-moss-100: oklch(0.95 0.045 95);
 	--color-moss-500: oklch(0.7 0.12 85);
 	--color-moss-700: oklch(0.52 0.1 75);
+
+	/*
+	 * Semantic colors: components use these (bg-surface, text-ink, border-line…) instead of pairing
+	 * a light class with a dark: one. Light values here; the dark theme redefines them below.
+	 */
+	--color-canvas: var(--color-stone-50);
+	--color-surface: var(--color-white);
+	--color-muted: var(--color-stone-100);
+	--color-line: var(--color-stone-200);
+	--color-line-strong: var(--color-stone-300);
+	--color-edge: color-mix(in oklab, var(--color-stone-900) 5%, transparent);
+
+	--color-ink: var(--color-stone-900);
+	--color-ink-body: var(--color-stone-800);
+	--color-ink-soft: var(--color-stone-700);
+	--color-ink-muted: var(--color-stone-600);
+	--color-ink-faint: var(--color-stone-500);
+
+	--color-accent: var(--color-river-700);
+	--color-accent-strong: var(--color-river-800);
+	--color-accent-line: var(--color-river-300);
+	--color-accent-edge: var(--color-river-100);
+	--color-accent-soft: var(--color-river-50);
+	--color-accent-soft-hover: var(--color-river-100);
+	--color-accent-tint: color-mix(in oklab, var(--color-river-50) 50%, transparent);
+	--color-selection: var(--color-river-200);
+	--color-focus: var(--color-river-600);
+	--color-accent-hover: var(--color-river-400);
+	--color-selected: var(--color-stone-200);
+	--color-drop: color-mix(in oklab, var(--color-stone-900) 5%, transparent);
+
+	/* Decorative gradients: entry covers without a photo and the login background. */
+	--color-cover-start: var(--color-river-100);
+	--color-cover-middle: var(--color-river-50);
+	--color-cover-end: var(--color-moss-50);
+	--color-backdrop-start: var(--color-river-50);
+	--color-backdrop-end: var(--color-stone-100);
+	--color-backdrop-wave: var(--color-river-100);
+
+	--color-primary: var(--color-river-700);
+	--color-primary-hover: var(--color-river-800);
+	--color-primary-active: var(--color-river-900);
+
+	--color-danger: var(--color-red-700);
+	--color-danger-soft: var(--color-red-50);
+	--color-info: var(--color-sky-800);
+	--color-info-soft: var(--color-sky-50);
+}
+
+/*
+ * Dark theme: the `dark` class on <html> (set before the first paint by the inline script in app.html,
+ * from the saved choice or the system's prefers-color-scheme) only swaps the semantic colors.
+ * Components never use dark: classes.
+ */
+.dark {
+	--color-canvas: var(--color-stone-950);
+	--color-surface: var(--color-stone-900);
+	--color-muted: var(--color-stone-800);
+	--color-line: var(--color-stone-800);
+	--color-line-strong: var(--color-stone-700);
+	--color-edge: color-mix(in oklab, var(--color-white) 10%, transparent);
+
+	--color-ink: var(--color-stone-50);
+	--color-ink-body: var(--color-stone-200);
+	--color-ink-soft: var(--color-stone-200);
+	--color-ink-muted: var(--color-stone-300);
+	--color-ink-faint: var(--color-stone-400);
+
+	--color-accent: var(--color-river-300);
+	--color-accent-strong: var(--color-river-200);
+	--color-accent-line: var(--color-river-700);
+	--color-accent-edge: var(--color-river-900);
+	--color-accent-soft: color-mix(in oklab, var(--color-river-950) 60%, transparent);
+	--color-accent-soft-hover: var(--color-river-900);
+	--color-accent-tint: color-mix(in oklab, var(--color-river-950) 35%, transparent);
+	--color-selection: var(--color-river-800);
+	--color-focus: var(--color-river-400);
+	--color-accent-hover: var(--color-river-600);
+	--color-selected: var(--color-stone-700);
+	--color-drop: color-mix(in oklab, var(--color-black) 30%, transparent);
+
+	--color-cover-start: var(--color-river-950);
+	--color-cover-middle: color-mix(in oklab, var(--color-river-950) 70%, transparent);
+	--color-cover-end: var(--color-stone-900);
+	--color-backdrop-start: var(--color-river-950);
+	--color-backdrop-end: var(--color-stone-900);
+	--color-backdrop-wave: var(--color-river-950);
+
+	--color-primary: var(--color-river-600);
+	--color-primary-hover: var(--color-river-700);
+	--color-primary-active: var(--color-river-800);
+
+	--color-danger: var(--color-red-300);
+	--color-danger-soft: color-mix(in oklab, var(--color-red-950) 50%, transparent);
+	--color-info: var(--color-sky-200);
+	--color-info-soft: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
 }
 
 @layer base {
 	html {
-		@apply bg-stone-50 text-stone-800 antialiased;
+		@apply bg-canvas text-ink-body antialiased;
 		scroll-padding-top: 5rem;
+		color-scheme: light;
+	}
+
+	/* Native controls, scrollbars and form widgets switch too. */
+	html.dark {
+		color-scheme: dark;
 	}
 
 	h1,
@@ -42,12 +144,12 @@
 	}
 
 	::selection {
-		@apply bg-river-200 text-river-950;
+		@apply bg-selection text-ink;
 	}
 
 	/* One focus ring for links, buttons, fields and anything else focusable from the keyboard. */
 	:focus-visible {
-		@apply outline-2 outline-offset-2 outline-river-600;
+		@apply outline-2 outline-offset-2 outline-focus;
 	}
 
 	/* Headings and <main> only take focus from script (skip link, after navigating): no ring there. */
@@ -66,15 +168,15 @@
 }
 
 @utility btn-primary {
-	@apply bg-river-700 text-white shadow-sm hover:bg-river-800 active:bg-river-900;
+	@apply bg-primary text-white shadow-sm hover:bg-primary-hover active:bg-primary-active;
 }
 
 @utility btn-secondary {
-	@apply border border-stone-300 bg-white text-stone-700 shadow-xs hover:border-river-300 hover:bg-river-50 hover:text-river-800;
+	@apply border border-line-strong bg-surface text-ink-soft shadow-xs hover:border-accent-line hover:bg-accent-soft hover:text-accent-strong;
 }
 
 @utility btn-ghost {
-	@apply text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+	@apply text-ink-muted hover:bg-muted hover:text-ink;
 }
 
 @utility btn-danger {
@@ -82,19 +184,19 @@
 }
 
 @utility field {
-	@apply mt-1 block w-full rounded-lg border-stone-300 bg-white text-sm shadow-xs transition duration-200 focus:border-river-600 focus:ring-1 focus:ring-river-600 motion-reduce:transition-none;
+	@apply mt-1 block w-full rounded-lg border-line-strong bg-surface text-sm shadow-xs transition duration-200 placeholder:text-ink-faint focus:border-river-500 focus:ring-1 focus:ring-river-500 motion-reduce:transition-none;
 }
 
 @utility field-label {
-	@apply text-sm font-medium text-stone-700;
+	@apply text-sm font-medium text-ink-soft;
 }
 
 @utility file-field {
-	@apply mt-1 block w-full text-sm text-stone-600 file:mr-4 file:rounded-lg file:border-0 file:bg-river-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-river-800 file:transition hover:file:bg-river-100;
+	@apply mt-1 block w-full text-sm text-ink-muted file:mr-4 file:rounded-lg file:border-0 file:bg-accent-soft file:px-4 file:py-2 file:text-sm file:font-medium file:text-accent-strong file:transition hover:file:bg-accent-soft-hover;
 }
 
 @utility card {
-	@apply rounded-2xl border border-stone-200/80 bg-white shadow-xs;
+	@apply rounded-2xl border border-line/80 bg-surface shadow-xs;
 }
 
 @utility notice {
@@ -102,19 +204,19 @@
 }
 
 @utility notice-error {
-	@apply bg-red-50 text-red-700 ring-1 ring-red-600/10;
+	@apply bg-danger-soft text-danger ring-1 ring-danger/15;
 }
 
 @utility notice-success {
-	@apply bg-river-50 text-river-800 ring-1 ring-river-600/15;
+	@apply bg-accent-soft text-accent-strong ring-1 ring-accent/15;
 }
 
 @utility notice-info {
-	@apply bg-sky-50 text-sky-800 ring-1 ring-sky-600/10;
+	@apply bg-info-soft text-info ring-1 ring-info/15;
 }
 
 @utility link {
-	@apply font-medium text-river-700 underline decoration-river-300 underline-offset-4 transition-colors hover:text-river-900 hover:decoration-river-600;
+	@apply font-medium text-accent underline decoration-accent-line underline-offset-4 transition-colors hover:text-accent-strong hover:decoration-accent;
 }
 
 /* Cross-fade between pages (see onNavigate in +layout.svelte). */
@@ -142,4 +244,26 @@
 	::view-transition-new(*) {
 		animation: none !important;
 	}
+}
+
+/* Markdown (Tailwind Typography) painted with the semantic colors, so it follows the theme without prose-invert. */
+@utility prose-theme {
+	--tw-prose-body: var(--color-ink-soft);
+	--tw-prose-headings: var(--color-ink);
+	--tw-prose-lead: var(--color-ink-muted);
+	--tw-prose-links: var(--color-ink);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-counters: var(--color-ink-faint);
+	--tw-prose-bullets: var(--color-line-strong);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-quotes: var(--color-ink);
+	--tw-prose-quote-borders: var(--color-line);
+	--tw-prose-captions: var(--color-ink-faint);
+	--tw-prose-kbd: var(--color-ink);
+	--tw-prose-kbd-shadows: var(--color-ink);
+	--tw-prose-code: var(--color-ink);
+	--tw-prose-pre-code: var(--color-stone-200);
+	--tw-prose-pre-bg: var(--color-stone-800);
+	--tw-prose-th-borders: var(--color-line-strong);
+	--tw-prose-td-borders: var(--color-line);
 }

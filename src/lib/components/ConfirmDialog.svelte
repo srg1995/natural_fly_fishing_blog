@@ -76,11 +76,11 @@
 	onclose={restoreFocus}
 	oncancel={(event) => pending && event.preventDefault()}
 	onclick={onClick}
-	class="m-auto w-[calc(100%-2rem)] max-w-sm scale-95 rounded-2xl bg-white p-0 opacity-0 shadow-2xl ring-1 ring-black/5 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out backdrop:bg-stone-900/0 backdrop:backdrop-blur-none backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:bg-stone-900/40 open:backdrop:backdrop-blur-sm starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:bg-stone-900/0 starting:open:backdrop:backdrop-blur-none"
+	class="m-auto w-[calc(100%-2rem)] max-w-sm scale-95 rounded-2xl bg-surface p-0 opacity-0 shadow-2xl ring-1 ring-edge transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out backdrop:bg-stone-900/0 backdrop:backdrop-blur-none backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:bg-stone-900/40 open:backdrop:backdrop-blur-sm starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:bg-stone-900/0 starting:open:backdrop:backdrop-blur-none"
 >
 	<div class="p-6">
-		<h2 id={titleId} class="text-lg font-semibold text-stone-900">{title}</h2>
-		<div class="mt-3 text-sm text-stone-600">
+		<h2 id={titleId} class="text-lg font-semibold text-ink">{title}</h2>
+		<div class="mt-3 text-sm text-ink-muted">
 			{@render children?.()}
 		</div>
 
