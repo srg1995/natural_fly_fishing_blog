@@ -1,7 +1,9 @@
 <script lang="ts">
 	import './layout.css';
 	import Logo from '#lib/components/Logo.svelte';
+	import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
 	import { SITE_NAME } from '#lib/seo.ts';
+	import { canAnimateNavigation } from '#lib/view-transitions.ts';
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -12,9 +14,10 @@
 	let bare = $derived(page.url.pathname === '/login');
 	let inAdmin = $derived(page.url.pathname.startsWith('/admin'));
 
-	// Cross-fade between pages where the browser supports view transitions.
+	// Cross-fade between pages where the browser supports view transitions, and morph the cover photo
+	// shared by a card and its entry (see coverTransitionName). Skipped with prefers-reduced-motion.
 	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+		if (!canAnimateNavigation()) return;
 		return new Promise((done) => {
 			document.startViewTransition(async () => {
 				done();
@@ -24,23 +27,24 @@
 	});
 
 	const navLink =
-		'rounded-lg px-3 py-1.5 font-medium text-stone-600 transition-colors duration-200 hover:bg-stone-100 hover:text-stone-900';
+		'rounded-lg px-3 py-1.5 font-medium text-ink-muted transition-colors duration-200 hover:bg-muted hover:text-ink';
 </script>
 
 <div class="flex min-h-dvh flex-col">
 	{#if !bare}
 		<header
-			class="sticky top-0 z-30 border-b border-stone-200/70 bg-stone-50/80 backdrop-blur-md supports-[backdrop-filter]:bg-stone-50/70"
+			class="sticky top-0 z-30 border-b border-line/70 bg-canvas/80 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70"
 		>
 			<div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
 				<a
 					href={resolve('/')}
-					class="flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold text-stone-900"
+					class="flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold text-ink"
 				>
 					<Logo class="size-10 shrink-0" />
 					<span class="hidden min-[380px]:inline">{SITE_NAME}</span>
 				</a>
 				<nav aria-label="Principal" class="flex items-center gap-1 text-sm">
+					<ThemeSwitcher />
 					{#if !data.user}
 						<a href={resolve('/login')} class="btn btn-primary btn-sm">Entrar</a>
 					{:else}
@@ -48,7 +52,7 @@
 							<a
 								href={resolve('/admin')}
 								aria-current={inAdmin ? 'page' : undefined}
-								class={[navLink, inAdmin && 'bg-stone-100 text-stone-900']}
+								class={[navLink, inAdmin && 'bg-muted text-ink']}
 							>
 								Admin
 							</a>
@@ -76,21 +80,21 @@
 	</div>
 
 	{#if !bare}
-		<footer class="mt-16 border-t border-stone-200 bg-white/60">
+		<footer class="mt-16 border-t border-line bg-surface/60">
 			<div
-				class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+				class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6"
 			>
 				<div class="flex items-center gap-2.5">
 					<Logo class="size-10 shrink-0" />
 					<p>
-						<span class="font-display font-semibold text-stone-700">{SITE_NAME}</span>
+						<span class="font-display font-semibold text-ink-soft">{SITE_NAME}</span>
 						· Pesca a mosca, montaje y río.
 					</p>
 				</div>
 				<a
 					href={resolve('/rss.xml')}
 					data-sveltekit-reload
-					class="font-medium text-stone-600 hover:text-river-700"
+					class="font-medium text-ink-muted hover:text-accent"
 				>
 					RSS
 				</a>

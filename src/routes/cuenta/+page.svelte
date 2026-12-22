@@ -10,15 +10,13 @@
 <Seo title="Tu cuenta" noindex />
 
 <main class="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-16">
-	<h1 class="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
-		Tu cuenta
-	</h1>
+	<h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Tu cuenta</h1>
 	{#if data.email}
-		<p class="mt-1 text-stone-600">{data.email}</p>
+		<p class="mt-1 text-ink-muted">{data.email}</p>
 	{/if}
 
 	<section aria-labelledby="avisos" class="mt-8 card p-6">
-		<h2 id="avisos" class="text-lg font-semibold text-stone-900">Avisos por email</h2>
+		<h2 id="avisos" class="text-lg font-semibold text-ink">Avisos por email</h2>
 		{#if data.subscribed === null}
 			<p class="mt-2 notice notice-error" role="alert">
 				No se han podido leer tus avisos. Inténtalo más tarde.
@@ -41,11 +39,11 @@
 						type="checkbox"
 						name="avisos"
 						checked={data.subscribed}
-						class="mt-0.5 size-4 rounded border-stone-300 text-river-700 focus:ring-river-500"
+						class="mt-0.5 size-4 rounded border-line-strong text-accent focus:ring-river-500"
 					/>
 					<span>
-						<span class="font-medium text-stone-900">Avisarme de nuevas entradas</span>
-						<span class="block text-sm text-stone-600">
+						<span class="font-medium text-ink">Avisarme de nuevas entradas</span>
+						<span class="block text-sm text-ink-muted">
 							Un email cuando se publique una entrada que puedes leer. Cada email trae un enlace
 							para darte de baja.
 						</span>
@@ -57,9 +55,9 @@
 					</button>
 					<p aria-live="polite" class="text-sm">
 						{#if form?.message}
-							<span class="text-red-700">{form.message}</span>
+							<span class="text-danger">{form.message}</span>
 						{:else if form?.saved}
-							<span class="text-river-800">{form.saved}</span>
+							<span class="text-accent-strong">{form.saved}</span>
 						{/if}
 					</p>
 				</div>

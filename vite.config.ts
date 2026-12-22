@@ -1,11 +1,13 @@
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import tailwindcss from '@tailwindcss/vite';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { cspConfig } from './src/lib/security-headers.ts';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
 	plugins: [
 		enhancedImages(),
 		tailwindcss(),
@@ -15,7 +17,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// The CSP allows the Supabase project the app talks to, read from .env like src/env.ts does.
+			csp: cspConfig(loadEnv(mode, process.cwd(), 'PUBLIC_').PUBLIC_SUPABASE_URL)
 		})
 	],
 	test: {
@@ -46,4 +50,4 @@ export default defineConfig({
 			}
 		]
 	}
-});
+}));
