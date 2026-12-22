@@ -3,8 +3,9 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
 	import { SITE_NAME } from '#lib/seo.ts';
+	import { MAIN_CONTENT_ID, focusMainContent, shouldMoveFocus } from '#lib/focus.ts';
 	import { canAnimateNavigation } from '#lib/view-transitions.ts';
-	import { onNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
@@ -26,12 +27,35 @@
 		});
 	});
 
+	let main: HTMLElement | undefined = $state();
+
+	// After a client-side navigation, start at the new page's heading instead of the top of the document.
+	afterNavigate(({ type }) => {
+		if (main && shouldMoveFocus(type, document.activeElement, document.body))
+			focusMainContent(main);
+	});
+
+	// Focus the content without adding #contenido to the URL; without JS the plain fragment link does the same.
+	function skipToContent(event: MouseEvent) {
+		if (!main) return;
+		event.preventDefault();
+		focusMainContent(main);
+		main.scrollIntoView();
+	}
+
 	const navLink =
 		'rounded-lg px-3 py-1.5 font-medium text-ink-muted transition-colors duration-200 hover:bg-muted hover:text-ink';
 </script>
 
 <div class="flex min-h-dvh flex-col">
 	{#if !bare}
+		<a
+			href="#{MAIN_CONTENT_ID}"
+			onclick={skipToContent}
+			class="sr-only rounded-lg bg-river-700 px-4 py-2 text-sm font-medium text-white shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+		>
+			Saltar al contenido
+		</a>
 		<header
 			class="sticky top-0 z-30 border-b border-line/70 bg-canvas/80 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70"
 		>
@@ -69,9 +93,9 @@
 		</header>
 	{/if}
 
-	<div class="flex-1">
+	<main bind:this={main} id={MAIN_CONTENT_ID} tabindex="-1" class="flex-1">
 		{@render children()}
-	</div>
+	</main>
 
 	{#if !bare}
 		<footer class="mt-16 border-t border-line bg-surface/60">

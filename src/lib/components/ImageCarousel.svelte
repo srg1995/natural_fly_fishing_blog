@@ -87,7 +87,7 @@
 				onkeydown={onKeydown}
 				tabindex="0"
 				aria-label="Fotos (usa las flechas para cambiar)"
-				class="track relative -my-4 flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto px-[12%] py-8 outline-none focus-visible:ring-2 focus-visible:ring-river-600 sm:rounded-2xl [&::-webkit-scrollbar]:hidden"
+				class="track relative -my-4 flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto px-[12%] py-8 sm:rounded-2xl [&::-webkit-scrollbar]:hidden"
 			>
 				{#each images as image, i (image.id)}
 					{@const d = Math.max(-1, Math.min(1, i - progress))}

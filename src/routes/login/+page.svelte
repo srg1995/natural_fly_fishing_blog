@@ -12,7 +12,7 @@
 
 <Seo title="Entrar" noindex />
 
-<main
+<div
 	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-b from-backdrop-start via-canvas to-backdrop-end px-4 py-12"
 >
 	<!-- Soft waves in the background, purely decorative. -->
@@ -85,4 +85,4 @@
 			<a href={resolve('/')} class="text-ink-faint hover:text-accent">← Volver al blog</a>
 		</p>
 	</div>
-</main>
+</div>

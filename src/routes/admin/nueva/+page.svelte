@@ -123,7 +123,7 @@ El cuerpo de la entrada en **Markdown**.`;
 	</label>
 {/snippet}
 
-<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
 	<h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
 		Nueva entrada
 	</h1>
@@ -364,4 +364,4 @@ El cuerpo de la entrada en **Markdown**.`;
 			</form>
 		{/key}
 	</div>
-</main>
+</div>
