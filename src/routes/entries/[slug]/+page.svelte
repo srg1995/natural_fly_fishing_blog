@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Comments from '#lib/components/Comments.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import ImageCarousel from '#lib/components/ImageCarousel.svelte';
 	import ImageUploader from '#lib/components/ImageUploader.svelte';
@@ -134,6 +135,15 @@
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown written by superadmins only (RLS) -->
 			{@html data.html}
 		</div>
+	{/if}
+
+	{#if data.commentsOpen}
+		<Comments
+			entryId={entry.id}
+			comments={data.comments}
+			userId={data.userId}
+			isSuperadmin={data.isSuperadmin}
+		/>
 	{/if}
 
 	{#if data.isSuperadmin}

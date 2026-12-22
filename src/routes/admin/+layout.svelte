@@ -8,7 +8,8 @@
 	const links = [
 		{ href: resolve('/admin'), label: 'Panel' },
 		{ href: resolve('/admin/entradas'), label: 'Entradas' },
-		{ href: resolve('/admin/nueva'), label: 'Nueva entrada' }
+		{ href: resolve('/admin/nueva'), label: 'Nueva entrada' },
+		{ href: resolve('/admin/comentarios'), label: 'Comentarios' }
 	];
 </script>
 
