@@ -9,6 +9,7 @@
 	import YouTubeVideo from '#lib/components/YouTubeVideo.svelte';
 	import { ENTRY_TYPES } from '#lib/entries.ts';
 	import { metaDescription } from '#lib/seo.ts';
+	import { coverTransitionName } from '#lib/view-transitions.ts';
 	import { youTubeWatchUrl } from '#lib/youtube.ts';
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
@@ -85,26 +86,34 @@
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<!-- Same trail as the BreadcrumbList data in <Seo>. -->
 		<nav aria-label="Migas de pan" class="min-w-0 text-sm">
-			<ol class="flex items-center gap-1.5 text-stone-500">
+			<ol class="flex items-center gap-1.5 text-ink-faint">
 				{#each breadcrumbs as crumb, i (crumb.url)}
 					{#if i > 0}
-						<li aria-hidden="true" class="text-stone-300">›</li>
+						<li aria-hidden="true" class="text-line-strong">›</li>
 					{/if}
 					{#if i < breadcrumbs.length - 1}
 						<li class="shrink-0">
-							<a href={crumb.url} class="font-medium transition-colors hover:text-river-700"
+							<a href={crumb.url} class="font-medium transition-colors hover:text-accent"
 								>{crumb.name}</a
 							>
 						</li>
 					{:else}
-						<li aria-current="page" class="truncate text-stone-700">{crumb.name}</li>
+						<li aria-current="page" class="truncate text-ink-soft">{crumb.name}</li>
 					{/if}
 				{/each}
 			</ol>
 		</nav>
 
 		{#if data.isSuperadmin}
-			<PublicationControls {entry} />
+			<div class="flex flex-wrap items-center gap-2">
+				<PublicationControls {entry} />
+				<a
+					href={resolve('/admin/entradas/[id]/editar', { id: entry.id })}
+					class="btn btn-secondary btn-sm"
+				>
+					Editar
+				</a>
+			</div>
 		{/if}
 	</div>
 	{#if form?.message}
@@ -114,10 +123,10 @@
 	{/if}
 
 	<header class="mt-8">
-		<p class="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+		<p class="flex flex-wrap items-center gap-2 text-sm text-ink-faint">
 			<a
 				href={resolve(`/?tipo=${entry.type}`)}
-				class="rounded-full bg-river-50 px-2.5 py-0.5 text-xs font-medium text-river-800 transition-colors hover:bg-river-100"
+				class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-strong transition-colors hover:bg-accent-soft-hover"
 			>
 				{typeInfo.label}
 			</a>
@@ -127,18 +136,22 @@
 			{/if}
 		</p>
 		<h1
-			class="mt-4 font-display text-4xl leading-tight font-semibold tracking-tight text-stone-900 sm:text-5xl"
+			class="mt-4 font-display text-4xl leading-tight font-semibold tracking-tight text-ink sm:text-5xl"
 		>
 			{entry.title}
 		</h1>
 		{#if entry.excerpt}
-			<p class="mt-4 text-xl text-pretty text-stone-600">{entry.excerpt}</p>
+			<p class="mt-4 text-xl text-pretty text-ink-muted">{entry.excerpt}</p>
 		{/if}
 	</header>
 
 	{#if data.images.length > 0}
 		<div class="mt-10">
-			<ImageCarousel images={data.images} alt={entry.title} />
+			<ImageCarousel
+				images={data.images}
+				alt={entry.title}
+				coverTransitionName={coverTransitionName(entry.id)}
+			/>
 		</div>
 	{/if}
 
@@ -150,14 +163,14 @@
 
 	{#if details.length > 0}
 		<dl
-			class="mt-10 grid gap-x-6 gap-y-4 rounded-2xl border border-river-100 bg-river-50/60 p-5 sm:grid-cols-2 sm:p-6"
+			class="mt-10 grid gap-x-6 gap-y-4 rounded-2xl border border-accent-edge bg-accent-tint p-5 sm:grid-cols-2 sm:p-6"
 		>
 			{#each details as detail (detail.label)}
 				<div>
-					<dt class="text-xs font-semibold tracking-wider text-river-700 uppercase">
+					<dt class="text-xs font-semibold tracking-wider text-accent uppercase">
 						{detail.label}
 					</dt>
-					<dd class="mt-0.5 text-stone-900">{detail.value}</dd>
+					<dd class="mt-0.5 text-ink">{detail.value}</dd>
 				</div>
 			{/each}
 		</dl>
@@ -165,7 +178,7 @@
 
 	{#if data.html}
 		<div
-			class="prose prose-lg mt-10 max-w-none prose-stone prose-headings:font-display prose-headings:font-semibold prose-a:text-river-700 prose-a:decoration-river-300 prose-a:underline-offset-4 hover:prose-a:decoration-river-600 prose-blockquote:border-river-300 prose-img:rounded-xl"
+			class="prose prose-lg mt-10 max-w-none prose-theme prose-headings:font-display prose-headings:font-semibold prose-a:text-accent prose-a:decoration-accent-line prose-a:underline-offset-4 hover:prose-a:decoration-accent prose-blockquote:border-accent-line prose-img:rounded-xl"
 		>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown written by superadmins only (RLS) -->
 			{@html data.html}
@@ -175,8 +188,8 @@
 	{#if data.isSuperadmin}
 		<section class="mt-14 space-y-4 card p-5 sm:p-6">
 			<div>
-				<h2 class="text-lg font-semibold text-stone-900">Fotos</h2>
-				<p class="text-sm text-stone-500">La primera foto es la portada.</p>
+				<h2 class="text-lg font-semibold text-ink">Fotos</h2>
+				<p class="text-sm text-ink-faint">La primera foto es la portada.</p>
 			</div>
 
 			{#if data.images.length > 0}
@@ -184,9 +197,14 @@
 					{#each data.images as image, i (image.id)}
 						<li class="relative">
 							<img
-								src={image.url}
+								src={image.src}
+								srcset={image.srcset || undefined}
+								sizes="(min-width: 640px) 180px, 33vw"
+								width="400"
+								height="400"
 								alt=""
-								class="aspect-square w-full rounded-lg object-cover ring-1 ring-stone-900/5"
+								loading="lazy"
+								class="aspect-square w-full rounded-lg object-cover ring-1 ring-edge"
 							/>
 							{#if i === 0}
 								<span
@@ -202,7 +220,7 @@
 									deleteDialogOpen = true;
 								}}
 								aria-label="Borrar foto"
-								class="absolute top-1.5 right-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-medium text-red-700 shadow-sm transition hover:bg-white"
+								class="absolute top-1.5 right-1.5 rounded-md bg-surface/90 px-1.5 py-0.5 text-xs font-medium text-danger shadow-sm transition hover:bg-surface"
 							>
 								Borrar
 							</button>
@@ -220,7 +238,9 @@
 			>
 				{#if photoToDelete}
 					<img
-						src={photoToDelete.url}
+						src={photoToDelete.src}
+						srcset={photoToDelete.srcset || undefined}
+						sizes="28rem"
 						alt=""
 						class="mb-4 aspect-[3/2] w-full rounded-lg object-cover"
 					/>
@@ -235,11 +255,11 @@
 		</section>
 
 		<section class="mt-6 space-y-4 card p-5 sm:p-6">
-			<h2 class="text-lg font-semibold text-stone-900">Vídeo</h2>
+			<h2 class="text-lg font-semibold text-ink">Vídeo</h2>
 			<form method="POST" action="?/guardarVideo" use:enhance class="space-y-3">
 				<input type="hidden" name="entryId" value={entry.id} />
 				<label class="block">
-					<span class="text-sm text-stone-500">
+					<span class="text-sm text-ink-faint">
 						Enlace de YouTube. Déjalo vacío para quitar el vídeo.
 					</span>
 					<input
@@ -251,7 +271,7 @@
 					/>
 				</label>
 				{#if form?.videoError}
-					<p class="text-sm text-red-700" role="alert">{form.videoError}</p>
+					<p class="text-sm text-danger" role="alert">{form.videoError}</p>
 				{/if}
 				<button type="submit" class="btn btn-primary">Guardar vídeo</button>
 			</form>

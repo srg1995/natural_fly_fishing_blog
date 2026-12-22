@@ -2,7 +2,19 @@
 	// A single photo is shown as is; several become a swipeable carousel (CSS scroll snap, no library).
 	// Neighbouring photos peek in from the sides (the track's 12% padding centres a full-width slide). While scrolling, each slide's distance from the
 	// centre (--d) drives its scale, opacity and an inner parallax, so the motion follows the finger.
-	let { images, alt }: { images: { id: string; url: string }[]; alt: string } = $props();
+	let {
+		images,
+		alt,
+		coverTransitionName
+	}: {
+		images: { id: string; url: string; src: string; srcset: string }[];
+		alt: string;
+		/** view-transition-name for the first photo, shared with the entry's card on the home page. */
+		coverTransitionName?: string;
+	} = $props();
+
+	// The column is at most max-w-3xl; on small screens each slide is ~76% of the width (12% padding).
+	const SIZES = '(min-width: 768px) 720px, 80vw';
 
 	let track: HTMLElement | undefined = $state();
 	let slides: HTMLElement[] = $state([]);
@@ -39,7 +51,7 @@
 	const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 	const arrowClass =
-		'absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-stone-900 opacity-0 shadow-lg ring-1 ring-black/5 backdrop-blur-md transition duration-300 group-hover:opacity-100 hover:scale-105 hover:bg-white/90 focus-visible:opacity-100 sm:flex';
+		'absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface/70 text-ink opacity-0 shadow-lg ring-1 ring-edge backdrop-blur-md transition duration-300 group-hover:opacity-100 hover:scale-105 hover:bg-surface/90 focus-visible:opacity-100 sm:flex';
 </script>
 
 <svelte:window onresize={update} />
@@ -52,7 +64,17 @@
 
 {#if images.length === 1}
 	<a href={images[0].url} target="_blank" rel="noopener external" class="block">
-		<img src={images[0].url} {alt} class="max-h-[32rem] w-full rounded-2xl object-cover" />
+		<img
+			src={images[0].src}
+			srcset={images[0].srcset || undefined}
+			sizes="(min-width: 768px) 720px, 100vw"
+			width="1500"
+			height="1000"
+			{alt}
+			fetchpriority="high"
+			style:view-transition-name={coverTransitionName}
+			class="aspect-[3/2] w-full rounded-2xl object-cover"
+		/>
 	</a>
 {:else if images.length > 1}
 	<div role="region" aria-roledescription="carrusel" aria-label="Fotos de {alt}" class="group">
@@ -71,7 +93,8 @@
 					{@const d = Math.max(-1, Math.min(1, i - progress))}
 					<li
 						bind:this={slides[i]}
-						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-stone-200"
+						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-line"
+						style:view-transition-name={i === 0 ? coverTransitionName : undefined}
 						style:--d={d}
 						style:--a={Math.abs(d)}
 						aria-roledescription="foto"
@@ -79,9 +102,14 @@
 					>
 						<a href={image.url} target="_blank" rel="noopener external" tabindex="-1" class="block">
 							<img
-								src={image.url}
+								src={image.src}
+								srcset={image.srcset || undefined}
+								sizes={SIZES}
+								width="1500"
+								height="1000"
 								alt={i === 0 ? alt : ''}
 								loading={i === 0 ? 'eager' : 'lazy'}
+								fetchpriority={i === 0 ? 'high' : undefined}
 								draggable="false"
 								class="aspect-[3/2] w-full object-cover"
 							/>
@@ -119,7 +147,7 @@
 						class="group/dot h-6 flex-1"
 					>
 						<span
-							class="block h-1 overflow-hidden rounded-full bg-stone-300 transition-colors group-hover/dot:bg-stone-400"
+							class="block h-1 overflow-hidden rounded-full bg-line-strong transition-colors group-hover/dot:bg-stone-400"
 						>
 							<span
 								class="block h-full origin-left rounded-full bg-river-700"
@@ -129,7 +157,7 @@
 					</button>
 				{/each}
 			</div>
-			<span class="text-xs text-stone-500 tabular-nums" aria-live="polite">
+			<span class="text-xs text-ink-faint tabular-nums" aria-live="polite">
 				{current + 1} / {images.length}
 			</span>
 		</div>
