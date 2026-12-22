@@ -16,32 +16,65 @@ export function isAdminPath(pathname: string) {
 	return pathname === '/admin' || pathname.startsWith('/admin/');
 }
 
-export type RouteAccess = 'allow' | 'login' | 'forbidden';
+/** Where a superadmin enters the second factor (TOTP), or sets it up the first time. */
+export const MFA_PATH = '/mfa';
+
+/**
+ * Authenticator assurance level of the session, from its JWT: aal1 after the password alone,
+ * aal2 once a TOTP code has been verified.
+ */
+export type AssuranceLevel = 'aal1' | 'aal2';
+
+export function parseAssuranceLevel(value: unknown): AssuranceLevel | null {
+	return value === 'aal1' || value === 'aal2' ? value : null;
+}
+
+/**
+ * A superadmin only acts as one with a second factor verified in this session (aal2).
+ * With the password alone they are treated as a reader everywhere except the MFA page.
+ */
+export function isVerifiedSuperadmin(locals: Pick<App.Locals, 'role' | 'aal'>) {
+	return locals.role === 'superadmin' && locals.aal === 'aal2';
+}
+
+/** Superadmin signed in with the password alone: must go through MFA_PATH before writing. */
+export function needsMfa(locals: Pick<App.Locals, 'role' | 'aal'>) {
+	return locals.role === 'superadmin' && locals.aal !== 'aal2';
+}
+
+export type RouteAccess = 'allow' | 'login' | 'forbidden' | 'mfa';
 
 /**
  * Who may open a path. Reading is open (RLS decides which entries each visitor gets);
- * /admin, pages and form actions alike, needs a superadmin session.
+ * /admin, pages and form actions alike, needs a superadmin session with a verified second factor.
  */
 export function routeAccess(
 	pathname: string,
 	signedIn: boolean,
-	role: UserRole | null
+	role: UserRole | null,
+	aal: AssuranceLevel | null
 ): RouteAccess {
 	if (!isAdminPath(pathname)) return 'allow';
 	if (!signedIn) return 'login';
-	return role === 'superadmin' ? 'allow' : 'forbidden';
+	if (role !== 'superadmin') return 'forbidden';
+	return aal === 'aal2' ? 'allow' : 'mfa';
 }
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
- * Whether a request may write through an entry page (/entries/...), whose form actions all need a superadmin.
- * Checked in hooks before the request reaches any action, on top of superadminOnly in each action and RLS.
+ * Whether a request may write through an entry page (/entries/...), whose form actions all need a
+ * superadmin with a verified second factor. Checked in hooks before the request reaches any action,
+ * on top of superadminOnly in each action and RLS.
  */
-export function canWriteEntryPage(method: string, pathname: string, role: UserRole | null) {
+export function canWriteEntryPage(
+	method: string,
+	pathname: string,
+	locals: Pick<App.Locals, 'role' | 'aal'>
+) {
 	if (READ_METHODS.has(method.toUpperCase())) return true;
 	if (pathname !== '/entries' && !pathname.startsWith('/entries/')) return true;
-	return role === 'superadmin';
+	return isVerifiedSuperadmin(locals);
 }
 
 /**
@@ -61,12 +94,13 @@ export function safeRedirectTarget(value: string | null | undefined) {
 export const FORBIDDEN_MESSAGE = 'No tienes permiso';
 
 /**
- * Wraps a form action that only superadmins may run. Anyone else (no session or a reader) gets a 403
- * before the action reads the form or touches the database. RLS still enforces the same rule underneath.
+ * Wraps a form action that only superadmins may run. Anyone else (no session, a reader, or a superadmin
+ * without the second factor) gets a 403 before the action reads the form or touches the database.
+ * RLS still enforces the same rule underneath.
  */
 export function superadminOnly<E extends { locals: App.Locals }, R>(action: (event: E) => R) {
 	return async (event: E) => {
-		if (event.locals.role !== 'superadmin') return fail(403, { message: FORBIDDEN_MESSAGE });
+		if (!isVerifiedSuperadmin(event.locals)) return fail(403, { message: FORBIDDEN_MESSAGE });
 		return action(event);
 	};
 }

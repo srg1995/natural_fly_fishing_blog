@@ -11,7 +11,7 @@
 
 	let { children, data }: LayoutProps = $props();
 
-	let bare = $derived(page.url.pathname === '/login');
+	let bare = $derived(page.url.pathname === '/login' || page.url.pathname === '/mfa');
 	let inAdmin = $derived(page.url.pathname.startsWith('/admin'));
 
 	// Cross-fade between pages where the browser supports view transitions, and morph the cover photo
@@ -48,7 +48,7 @@
 					{#if !data.user}
 						<a href={resolve('/login')} class="btn btn-primary btn-sm">Entrar</a>
 					{:else}
-						{#if data.isSuperadmin}
+						{#if data.isSuperadmin || data.needsMfa}
 							<a
 								href={resolve('/admin')}
 								aria-current={inAdmin ? 'page' : undefined}
