@@ -23,7 +23,7 @@
 				<img
 					src={previews[i]}
 					alt=""
-					class="size-16 shrink-0 rounded-lg object-cover ring-1 ring-stone-900/5"
+					class="size-16 shrink-0 rounded-lg object-cover ring-1 ring-edge"
 				/>
 				<label class="block min-w-0 flex-1">
 					<span class="field-label">
@@ -38,7 +38,7 @@
 						class="field"
 					/>
 					{#if !photo.alt?.trim()}
-						<span id="alt-warning-{i}" class="mt-1 block text-sm text-amber-800">
+						<span id="alt-warning-{i}" class="mt-1 block text-sm text-warning">
 							Sin descripción: los lectores de pantalla no sabrán qué muestra.
 						</span>
 					{/if}
@@ -47,7 +47,7 @@
 		{/each}
 	</ul>
 	{#if missing > 0}
-		<p class="mt-2 text-sm text-stone-600" aria-live="polite">
+		<p class="mt-2 text-sm text-ink-muted" aria-live="polite">
 			{missing === 1 ? 'Falta 1 descripción' : `Faltan ${missing} descripciones`}. Puedes añadirlas
 			más tarde desde la entrada.
 		</p>
