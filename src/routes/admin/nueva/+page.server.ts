@@ -1,6 +1,7 @@
 import { fail, type Actions } from '@sveltejs/kit';
 import { parseEntryInput, toFormValues } from '#lib/server/entry-input.ts';
 import { parseMarkdownEntry } from '#lib/server/markdown-import.ts';
+import { notifyNewEntry } from '#lib/server/notify.ts';
 
 const MAX_FILE_BYTES = 1024 * 1024;
 
@@ -30,7 +31,7 @@ export const actions = {
 		};
 	},
 
-	crear: async ({ request, locals }) => {
+	crear: async ({ request, locals, url }) => {
 		const raw = Object.fromEntries(await request.formData());
 		const values = toFormValues(raw);
 		const parsed = parseEntryInput(raw);
@@ -44,7 +45,7 @@ export const actions = {
 		const { data: created, error: entryError } = await locals.supabase
 			.from('entries')
 			.insert(entry)
-			.select('id, slug')
+			.select('id, slug, title, excerpt')
 			.single();
 
 		if (entryError) {
@@ -67,6 +68,8 @@ export const actions = {
 			await locals.supabase.from('entries').delete().eq('id', created.id);
 			return fail(500, { mode: 'formulario' as const, values, message: detailError.message });
 		}
+
+		if (entry.status === 'published') await notifyNewEntry(locals.supabase, created, url.origin);
 
 		// No redirect: the page uploads the photos for this entry from the browser, then navigates to it.
 		return {
