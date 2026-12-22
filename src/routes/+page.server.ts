@@ -1,13 +1,14 @@
 import { error } from '@sveltejs/kit';
 import { isEntryType, type Entry } from '#lib/entries.ts';
-import { signImagePaths } from '#lib/server/images.ts';
+import { pageCacheHeaders } from '#lib/server/cache.ts';
+import { signResponsiveImages } from '#lib/server/images.ts';
 
 type ListedEntry = Pick<
 	Entry,
 	'id' | 'slug' | 'title' | 'type' | 'visibility' | 'excerpt' | 'published_at' | 'created_at'
 > & { entry_images: { path: string }[] };
 
-export const load = async ({ locals, url }) => {
+export const load = async ({ locals, url, request, setHeaders }) => {
 	// ?tipo=<entry type>; anything unknown just shows everything.
 	const tipo = url.searchParams.get('tipo');
 	const type = isEntryType(tipo) ? tipo : null;
@@ -34,7 +35,10 @@ export const load = async ({ locals, url }) => {
 
 	if (err) error(500, err.message);
 
-	const urls = await signImagePaths(
+	// Every anonymous visitor gets the same page, so the CDN can serve it (see cache.ts).
+	setHeaders(pageCacheHeaders(Boolean(locals.user), request.headers.get('cookie')));
+
+	const covers = await signResponsiveImages(
 		locals.supabase,
 		entries.flatMap((entry) => entry.entry_images.map((image) => image.path))
 	);
@@ -43,7 +47,7 @@ export const load = async ({ locals, url }) => {
 		type,
 		entries: entries.map(({ entry_images, ...entry }) => ({
 			...entry,
-			coverUrl: entry_images[0] ? (urls[entry_images[0].path] ?? null) : null
+			cover: entry_images[0] ? (covers[entry_images[0].path] ?? null) : null
 		}))
 	};
 };

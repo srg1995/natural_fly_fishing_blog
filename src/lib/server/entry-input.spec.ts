@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseEntryInput, slugify, toFormValues } from './entry-input.ts';
+import {
+	entryToFormValues,
+	keepPublishedTime,
+	parseEntryInput,
+	slugify,
+	toFormValues
+} from './entry-input.ts';
 
 describe('slugify', () => {
 	it('strips accents and punctuation', () => {
@@ -114,5 +120,67 @@ describe('toFormValues', () => {
 		expect(
 			toFormValues({ materials: ['a', 'b'], hook_size: 14, date: new Date('2026-05-12'), x: null })
 		).toEqual({ materials: 'a, b', hook_size: '14', date: '2026-05-12' });
+	});
+});
+
+describe('editing an entry', () => {
+	const stored = {
+		type: 'montaje_moscas' as const,
+		slug: 'pardon-en-cdc',
+		title: 'Pardón en CDC',
+		excerpt: null,
+		body: '# Hola\n',
+		youtube_id: 'dQw4w9WgXcQ',
+		status: 'published' as const,
+		visibility: 'public' as const,
+		published_at: '2026-05-12T18:30:00+00:00'
+	};
+	const detail = {
+		entry_id: 'x',
+		fly_name: 'Pardón CDC',
+		fly_pattern: null,
+		hook_size: '16',
+		target_species: null,
+		materials: ['hilo 8/0', 'CDC']
+	};
+
+	it('prefills the form from the entry and its detail row', () => {
+		expect(entryToFormValues(stored, detail)).toEqual({
+			type: 'montaje_moscas',
+			slug: 'pardon-en-cdc',
+			title: 'Pardón en CDC',
+			body: '# Hola\n',
+			video: 'https://youtu.be/dQw4w9WgXcQ',
+			status: 'published',
+			visibility: 'public',
+			published_at: '2026-05-12T18:30:00+00:00',
+			fly_name: 'Pardón CDC',
+			hook_size: '16',
+			materials: 'hilo 8/0, CDC'
+		});
+	});
+
+	it('round-trips: the prefilled form parses back to the same entry', () => {
+		const result = parseEntryInput(entryToFormValues(stored, detail), { keepSlug: stored.slug });
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.entry).toEqual(stored);
+		expect(result.value.detail).toEqual({ ...detail, entry_id: undefined, hook_size: '16' });
+	});
+
+	it('keeps the slug when the title changes unless asked otherwise', () => {
+		const values = { ...entryToFormValues(stored, detail), title: 'Pardón nuevo', slug: '' };
+		const kept = parseEntryInput(values, { keepSlug: stored.slug });
+		expect(kept.ok && kept.value.entry.slug).toBe('pardon-en-cdc');
+
+		const changed = parseEntryInput(values);
+		expect(changed.ok && changed.value.entry.slug).toBe('pardon-nuevo');
+	});
+
+	it('keeps the stored time if the day of publication did not change', () => {
+		expect(keepPublishedTime('2026-05-12', stored.published_at)).toBe(stored.published_at);
+		expect(keepPublishedTime('2026-05-13', stored.published_at)).toBe('2026-05-13');
+		expect(keepPublishedTime('2026-05-13', null)).toBe('2026-05-13');
+		expect(keepPublishedTime(null, stored.published_at)).toBeNull();
 	});
 });
