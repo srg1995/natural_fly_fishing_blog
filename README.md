@@ -257,6 +257,8 @@ Vale cualquier enlace (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`,
 
 Usan valores de ejemplo para las variables de Supabase, porque SvelteKit las exige al arrancar.
 
+**Seguridad:** [`codeql.yml`](.github/workflows/codeql.yml) analiza el código y los workflows en cada PR (resultados en Security → Code scanning), y [Dependabot](.github/dependabot.yml) abre cada lunes PRs agrupadas con las actualizaciones de dependencias y de actions. Las actions van fijadas a un SHA (con la versión en un comentario) y cada workflow pide solo los `permissions` que necesita.
+
 **Despliegue:** lo hace la integración de Vercel con GitHub, con las variables reales configuradas en Vercel (Settings → Environment Variables):
 
 - Cada PR genera una **preview** y su estado aparece en la PR como check _Vercel_. Las previews están protegidas: solo se ven con sesión iniciada en Vercel.
