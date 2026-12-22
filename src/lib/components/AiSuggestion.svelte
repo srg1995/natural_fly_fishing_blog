@@ -61,9 +61,9 @@
 		{#if error}
 			<p class="mt-2 notice notice-error">{error}</p>
 		{:else if suggestion}
-			<div class="mt-2 rounded-lg border border-river-200 bg-river-50/60 p-3 text-sm">
-				<p class="text-xs font-semibold tracking-wider text-river-700 uppercase">Sugerencia</p>
-				<p class="mt-1 text-stone-800">{suggestion}</p>
+			<div class="mt-2 rounded-lg border border-river-200 bg-accent-soft/60 p-3 text-sm">
+				<p class="text-xs font-semibold tracking-wider text-accent uppercase">Sugerencia</p>
+				<p class="mt-1 text-ink-body">{suggestion}</p>
 				<div class="mt-2 flex flex-wrap gap-2">
 					{#if onaccept}
 						<button
