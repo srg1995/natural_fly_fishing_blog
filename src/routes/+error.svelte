@@ -10,11 +10,13 @@
 <Seo title={notFound ? 'Página no encontrada' : 'Error'} noindex />
 
 <main class="mx-auto max-w-xl px-4 py-20 text-center sm:py-28">
-	<p class="text-sm font-semibold tracking-wider text-river-700 uppercase">Error {page.status}</p>
-	<h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
+	<p class="text-sm font-semibold tracking-wider text-accent uppercase">
+		Error {page.status}
+	</p>
+	<h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
 		{notFound ? 'Página no encontrada' : 'Algo ha fallado'}
 	</h1>
-	<p class="mt-4 text-lg text-stone-600">
+	<p class="mt-4 text-lg text-ink-muted">
 		{notFound
 			? 'La página que buscas no existe o ya no está disponible.'
 			: (page.error?.message ?? 'Inténtalo de nuevo en unos minutos.')}

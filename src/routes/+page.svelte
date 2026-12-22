@@ -4,6 +4,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import { ENTRY_TYPES, ENTRY_TYPE_KEYS, ENTRY_VISIBILITIES } from '#lib/entries.ts';
 	import { TYPE_DESCRIPTIONS } from '#lib/seo.ts';
+	import { coverTransitionName } from '#lib/view-transitions.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -33,18 +34,18 @@
 
 <main class="mx-auto max-w-5xl px-4 pt-10 pb-6 sm:px-6 sm:pt-16">
 	<section class="max-w-2xl">
-		<p class="text-sm font-semibold tracking-wider text-river-700 uppercase">Natural Fly Fishing</p>
+		<p class="text-sm font-semibold tracking-wider text-accent uppercase">Natural Fly Fishing</p>
 		<!-- The h1 carries the search keywords: the blog's topic, or the filtered type. -->
-		<h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
+		<h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
 			{data.type ? ENTRY_TYPES[data.type].label : 'Blog de pesca a mosca'}
 		</h1>
-		<p class="mt-4 text-lg text-pretty text-stone-600">
+		<p class="mt-4 text-lg text-pretty text-ink-muted">
 			{data.type
 				? TYPE_DESCRIPTIONS[data.type]
 				: 'Montaje de moscas paso a paso, entrenamientos de lance, crónicas de campeonatos y jornadas de pesca en río.'}
 		</p>
 		{#if !data.user}
-			<p class="mt-3 text-sm text-stone-500">
+			<p class="mt-3 text-sm text-ink-faint">
 				Algunas entradas son privadas. <a href={resolve('/login')} class="link">Entra</a> para verlas
 				todas.
 			</p>
@@ -64,7 +65,7 @@
 					'shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
 					data.type === filter.key
 						? 'border-river-700 bg-river-700 text-white shadow-sm'
-						: 'border-stone-300 bg-white text-stone-700 hover:border-river-400 hover:text-river-800'
+						: 'border-line-strong bg-surface text-ink-soft hover:border-accent-hover hover:text-accent-strong'
 				]}
 			>
 				{filter.label}
@@ -74,7 +75,7 @@
 
 	{#if data.entries.length === 0}
 		<div class="mt-10 card px-6 py-16 text-center">
-			<p class="font-display text-xl text-stone-800">
+			<p class="font-display text-xl text-ink-body">
 				{data.type ? 'No hay entradas de este tipo.' : 'Todavía no hay entradas.'}
 			</p>
 			{#if data.type}
@@ -92,7 +93,7 @@
 					>
 						<div
 							class={[
-								'overflow-hidden rounded-2xl bg-stone-200 shadow-sm ring-1 ring-stone-900/5',
+								'overflow-hidden rounded-2xl bg-line shadow-sm ring-1 ring-edge',
 								featured && 'sm:col-span-3'
 							]}
 						>
@@ -109,22 +110,23 @@
 									height="1000"
 									alt=""
 									loading={featured ? 'eager' : 'lazy'}
+									style:view-transition-name={coverTransitionName(entry.id)}
 									fetchpriority={featured ? 'high' : undefined}
 									decoding={featured ? undefined : 'async'}
 									class="aspect-[16/10] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
 								/>
 							{:else}
 								<div
-									class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-river-100 via-river-50 to-moss-50"
+									class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-cover-start via-cover-middle to-cover-end"
 								>
 									<Logo class="size-24 opacity-90 transition duration-500 group-hover:scale-110" />
 								</div>
 							{/if}
 						</div>
 						<div class={['mt-4', featured && 'sm:col-span-2 sm:mt-0']}>
-							<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-500">
+							<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-faint">
 								<span
-									class="rounded-full bg-river-50 px-2.5 py-0.5 text-xs font-medium text-river-800"
+									class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-strong"
 								>
 									{ENTRY_TYPES[entry.type].label}
 								</span>
@@ -138,19 +140,19 @@
 							</p>
 							<h2
 								class={[
-									'mt-2 font-display font-semibold tracking-tight text-stone-900 transition-colors group-hover:text-river-800',
+									'mt-2 font-display font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong',
 									featured ? 'text-3xl sm:text-4xl' : 'text-2xl'
 								]}
 							>
 								{entry.title}
 							</h2>
 							{#if entry.excerpt}
-								<p class={['mt-2 text-pretty text-stone-600', !featured && 'line-clamp-3']}>
+								<p class={['mt-2 text-pretty text-ink-muted', !featured && 'line-clamp-3']}>
 									{entry.excerpt}
 								</p>
 							{/if}
 							<span
-								class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-river-700"
+								class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent"
 								aria-hidden="true"
 							>
 								Leer
