@@ -108,7 +108,7 @@
 
 	{#if entry.youtube_id}
 		<div class="mt-8">
-			<YouTubeVideo id={entry.youtube_id} title="Vídeo: {entry.title}" />
+			<YouTubeVideo id={entry.youtube_id} title="Vídeo de YouTube: {entry.title}" />
 		</div>
 	{/if}
 
@@ -218,11 +218,13 @@
 						type="url"
 						value={form?.video ?? (entry.youtube_id ? youTubeWatchUrl(entry.youtube_id) : '')}
 						placeholder="https://www.youtube.com/watch?v=…"
+						aria-invalid={form?.videoError ? 'true' : undefined}
+						aria-describedby={form?.videoError ? 'video-error' : undefined}
 						class="field"
 					/>
 				</label>
 				{#if form?.videoError}
-					<p class="text-sm text-danger" role="alert">{form.videoError}</p>
+					<p id="video-error" class="text-sm text-danger" role="alert">{form.videoError}</p>
 				{/if}
 				<button type="submit" class="btn btn-primary">Guardar vídeo</button>
 			</form>
