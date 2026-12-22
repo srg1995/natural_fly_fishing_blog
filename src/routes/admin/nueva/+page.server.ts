@@ -1,10 +1,14 @@
 import { fail, type Actions } from '@sveltejs/kit';
+import { suggestExcerptAction } from '#lib/server/ai-actions.ts';
 import { parseEntryInput, toFormValues } from '#lib/server/entry-input.ts';
 import { parseMarkdownEntry } from '#lib/server/markdown-import.ts';
 
 const MAX_FILE_BYTES = 1024 * 1024;
 
 export const actions = {
+	// Writing assistant: returns a proposed excerpt; the page only fills the field if the author accepts it.
+	sugerirExtracto: suggestExcerptAction,
+
 	// Parses an uploaded .md file and sends its fields back to prefill the form for review; nothing is saved yet.
 	importar: async ({ request }) => {
 		const form = await request.formData();
