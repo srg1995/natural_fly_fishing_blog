@@ -33,15 +33,15 @@ describe('isAdminPath', () => {
 	it('does not match other paths that only start with the same letters', () => {
 		expect(isAdminPath('/')).toBe(false);
 		expect(isAdminPath('/administracion')).toBe(false);
-		expect(isAdminPath('/entries/admin')).toBe(false);
+		expect(isAdminPath('/entradas/admin')).toBe(false);
 	});
 });
 
 describe('routeAccess', () => {
 	it('lets anyone read the public pages', () => {
 		expect(routeAccess('/', false, null)).toBe('allow');
-		expect(routeAccess('/entries/ninfa', false, null)).toBe('allow');
-		expect(routeAccess('/entries/ninfa', true, 'reader')).toBe('allow');
+		expect(routeAccess('/entradas/ninfa', false, null)).toBe('allow');
+		expect(routeAccess('/entradas/ninfa', true, 'reader')).toBe('allow');
 	});
 
 	it('sends visitors without a session to the login', () => {
@@ -64,25 +64,27 @@ describe('routeAccess', () => {
 describe('canWriteEntryPage', () => {
 	it('lets anyone read entry pages', () => {
 		for (const method of ['GET', 'HEAD', 'OPTIONS', 'get']) {
-			expect(canWriteEntryPage(method, '/entries/ninfa', null)).toBe(true);
-			expect(canWriteEntryPage(method, '/entries/ninfa', 'reader')).toBe(true);
+			expect(canWriteEntryPage(method, '/entradas/ninfa', null)).toBe(true);
+			expect(canWriteEntryPage(method, '/entradas/ninfa', 'reader')).toBe(true);
 		}
 	});
 
 	it('rejects writes to entry pages from visitors without a session', () => {
 		for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'post']) {
-			expect(canWriteEntryPage(method, '/entries/ninfa', null)).toBe(false);
+			expect(canWriteEntryPage(method, '/entradas/ninfa', null)).toBe(false);
 		}
-		expect(canWriteEntryPage('POST', '/entries', null)).toBe(false);
+		expect(canWriteEntryPage('POST', '/entradas', null)).toBe(false);
 	});
 
 	it('rejects writes to entry pages from readers', () => {
+		expect(canWriteEntryPage('POST', '/entradas/ninfa', 'reader')).toBe(false);
+		// The old path is redirected, but stays guarded too.
 		expect(canWriteEntryPage('POST', '/entries/ninfa', 'reader')).toBe(false);
-		expect(canWriteEntryPage('DELETE', '/entries/ninfa', 'reader')).toBe(false);
+		expect(canWriteEntryPage('DELETE', '/entradas/ninfa', 'reader')).toBe(false);
 	});
 
 	it('lets superadmins write to entry pages', () => {
-		expect(canWriteEntryPage('POST', '/entries/ninfa', 'superadmin')).toBe(true);
+		expect(canWriteEntryPage('POST', '/entradas/ninfa', 'superadmin')).toBe(true);
 	});
 
 	it('leaves writes elsewhere to their own rules (login, logout, /admin)', () => {
@@ -95,7 +97,7 @@ describe('canWriteEntryPage', () => {
 describe('safeRedirectTarget', () => {
 	it('keeps same-origin relative paths', () => {
 		expect(safeRedirectTarget('/admin')).toBe('/admin');
-		expect(safeRedirectTarget('/entries/ninfa?x=1#fotos')).toBe('/entries/ninfa?x=1#fotos');
+		expect(safeRedirectTarget('/entradas/ninfa?x=1#fotos')).toBe('/entradas/ninfa?x=1#fotos');
 	});
 
 	it('falls back to the home page for anything that could leave the site', () => {

@@ -88,7 +88,7 @@
 				{@const featured = i === 0}
 				<li class={[featured && 'sm:col-span-2']}>
 					<a
-						href={resolve('/entries/[slug]', { slug: entry.slug })}
+						href={resolve('/entradas/[slug]', { slug: entry.slug })}
 						class={['group block', featured && 'sm:grid sm:grid-cols-5 sm:items-center sm:gap-8']}
 					>
 						<div

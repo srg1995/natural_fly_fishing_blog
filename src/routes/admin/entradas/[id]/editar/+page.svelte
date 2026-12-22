@@ -30,7 +30,7 @@
 		<h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
 			Editar entrada
 		</h1>
-		<a href={resolve('/entries/[slug]', { slug: data.entry.slug })} class="link">Ver la entrada</a>
+		<a href={resolve('/entradas/[slug]', { slug: data.entry.slug })} class="link">Ver la entrada</a>
 	</div>
 
 	{#key form}

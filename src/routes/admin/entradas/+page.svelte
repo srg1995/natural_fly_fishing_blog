@@ -31,7 +31,7 @@
 				>
 					<div class="min-w-0">
 						<a
-							href={resolve('/entries/[slug]', { slug: entry.slug })}
+							href={resolve('/entradas/[slug]', { slug: entry.slug })}
 							class="font-medium text-ink hover:text-accent hover:underline"
 						>
 							{entry.title}

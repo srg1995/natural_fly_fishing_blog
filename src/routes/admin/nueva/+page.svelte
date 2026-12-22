@@ -74,7 +74,7 @@ El cuerpo de la entrada en **Markdown**.`;
 						`La entrada se ha creado, pero las fotos no: ${error}\nPuedes subirlas desde la entrada.`
 					);
 			}
-			await goto(resolve('/entries/[slug]', { slug }));
+			await goto(resolve('/entradas/[slug]', { slug }));
 		};
 	};
 </script>
@@ -173,7 +173,8 @@ El cuerpo de la entrada en **Markdown**.`;
 				{#if form?.created}
 					<p class="notice notice-success">
 						Entrada creada.
-						<a href={resolve('/entries/[slug]', { slug: form.created.slug })} class="link">Verla</a>
+						<a href={resolve('/entradas/[slug]', { slug: form.created.slug })} class="link">Verla</a
+						>
 					</p>
 				{/if}
 				{#if form?.importedFrom}

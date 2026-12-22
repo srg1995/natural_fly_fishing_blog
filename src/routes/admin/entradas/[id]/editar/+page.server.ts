@@ -90,7 +90,7 @@ export const actions = {
 			return fail(403, { values, message: 'No tienes permiso para editar los detalles' });
 		}
 
-		redirect(303, resolve('/entries/[slug]', { slug: updated[0].slug as string }));
+		redirect(303, resolve('/entradas/[slug]', { slug: updated[0].slug as string }));
 	},
 
 	borrar: async ({ params, locals }) => {

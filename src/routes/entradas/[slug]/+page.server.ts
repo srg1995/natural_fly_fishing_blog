@@ -49,7 +49,7 @@ export const load = async ({ params, locals, url, request, setHeaders }) => {
 };
 
 // This page is open to everyone, so every action must be wrapped in superadminOnly:
-// /admin is guarded in hooks, but /entries/[slug] is not.
+// /admin is guarded in hooks, but /entradas/[slug] is not.
 export const actions = {
 	cambiarPublicacion: superadminOnly(changeEntryPublication),
 
