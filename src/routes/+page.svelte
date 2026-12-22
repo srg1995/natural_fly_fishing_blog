@@ -108,7 +108,7 @@
 										: '(min-width: 1024px) 470px, (min-width: 640px) 50vw, 100vw'}
 									width="1600"
 									height="1000"
-									alt=""
+									alt={entry.coverAlt}
 									loading={featured ? 'eager' : 'lazy'}
 									style:view-transition-name={coverTransitionName(entry.id)}
 									fetchpriority={featured ? 'high' : undefined}

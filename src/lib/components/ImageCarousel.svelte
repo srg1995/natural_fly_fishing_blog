@@ -2,12 +2,23 @@
 	// A single photo is shown as is; several become a swipeable carousel (CSS scroll snap, no library).
 	// Neighbouring photos peek in from the sides (the track's 12% padding centres a full-width slide). While scrolling, each slide's distance from the
 	// centre (--d) drives its scale, opacity and an inner parallax, so the motion follows the finger.
+	// Each photo uses its own alt text; without one, the first falls back to `alt` (the entry title) and the rest are decorative.
+	import { imageAlt } from '#lib/image-text.ts';
+
+	type CarouselImage = {
+		id: string;
+		url: string;
+		src: string;
+		srcset: string;
+		alt?: string | null;
+		caption?: string | null;
+	};
 	let {
 		images,
 		alt,
 		coverTransitionName
 	}: {
-		images: { id: string; url: string; src: string; srcset: string }[];
+		images: CarouselImage[];
 		alt: string;
 		/** view-transition-name for the first photo, shared with the entry's card on the home page. */
 		coverTransitionName?: string;
@@ -20,6 +31,8 @@
 	let slides: HTMLElement[] = $state([]);
 	// Fractional index of the slide at the centre: 1.5 means halfway between the 2nd and 3rd photo.
 	let progress = $state(0);
+	// Slides share one height, so when any photo has a caption the others get an empty white bar instead of a grey gap.
+	let hasCaptions = $derived(images.some((image) => image.caption));
 	let current = $derived(Math.min(images.length - 1, Math.max(0, Math.round(progress))));
 
 	function update() {
@@ -63,19 +76,24 @@
 {/snippet}
 
 {#if images.length === 1}
-	<a href={images[0].url} target="_blank" rel="noopener external" class="block">
-		<img
-			src={images[0].src}
-			srcset={images[0].srcset || undefined}
-			sizes="(min-width: 768px) 720px, 100vw"
-			width="1500"
-			height="1000"
-			{alt}
-			fetchpriority="high"
-			style:view-transition-name={coverTransitionName}
-			class="aspect-[3/2] w-full rounded-2xl object-cover"
-		/>
-	</a>
+	<figure>
+		<a href={images[0].url} target="_blank" rel="noopener external" class="block">
+			<img
+				src={images[0].src}
+				srcset={images[0].srcset || undefined}
+				sizes="(min-width: 768px) 720px, 100vw"
+				width="1500"
+				height="1000"
+				alt={imageAlt(images[0], alt)}
+				fetchpriority="high"
+				style:view-transition-name={coverTransitionName}
+				class="aspect-[3/2] w-full rounded-2xl object-cover"
+			/>
+		</a>
+		{#if images[0].caption}
+			<figcaption class="mt-2 text-center text-sm text-ink-muted">{images[0].caption}</figcaption>
+		{/if}
+	</figure>
 {:else if images.length > 1}
 	<div role="region" aria-roledescription="carrusel" aria-label="Fotos de {alt}" class="group">
 		<div class="relative -mx-4 sm:mx-0">
@@ -93,27 +111,38 @@
 					{@const d = Math.max(-1, Math.min(1, i - progress))}
 					<li
 						bind:this={slides[i]}
-						class="slide w-full shrink-0 snap-center overflow-hidden rounded-2xl bg-line"
+						class="slide flex w-full shrink-0 snap-center flex-col overflow-hidden rounded-2xl bg-line"
 						style:view-transition-name={i === 0 ? coverTransitionName : undefined}
 						style:--d={d}
 						style:--a={Math.abs(d)}
 						aria-roledescription="foto"
 						aria-label="{i + 1} de {images.length}"
 					>
-						<a href={image.url} target="_blank" rel="noopener external" tabindex="-1" class="block">
+						<a
+							href={image.url}
+							target="_blank"
+							rel="noopener external"
+							tabindex="-1"
+							class="block overflow-hidden"
+						>
 							<img
 								src={image.src}
 								srcset={image.srcset || undefined}
 								sizes={SIZES}
 								width="1500"
 								height="1000"
-								alt={i === 0 ? alt : ''}
+								alt={imageAlt(image, i === 0 ? alt : '')}
 								loading={i === 0 ? 'eager' : 'lazy'}
 								fetchpriority={i === 0 ? 'high' : undefined}
 								draggable="false"
 								class="aspect-[3/2] w-full object-cover"
 							/>
 						</a>
+						{#if hasCaptions}
+							<p class="flex-1 bg-surface px-4 py-2 text-sm text-ink-muted">
+								{image.caption ?? ''}
+							</p>
+						{/if}
 					</li>
 				{/each}
 			</ul>
